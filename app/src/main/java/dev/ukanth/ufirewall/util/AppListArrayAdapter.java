@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.raizlabs.android.dbflow.config.FlowManager;
 import com.raizlabs.android.dbflow.sql.language.SQLite;
 
 import dev.ukanth.ufirewall.Api;
@@ -29,9 +30,8 @@ import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.activity.AppDetailActivity;
 import dev.ukanth.ufirewall.activity.AppRulesActivity;
 import dev.ukanth.ufirewall.log.Log;
-import dev.ukanth.ufirewall.log.LogPreference;
-import dev.ukanth.ufirewall.log.LogPreference_Table;
 import dev.ukanth.ufirewall.log.LogData;
+import dev.ukanth.ufirewall.log.LogDatabase;
 import dev.ukanth.ufirewall.log.LogData_Table;
 import dev.ukanth.ufirewall.util.AppRuleHelper;
 import dev.ukanth.ufirewall.util.G;
@@ -62,12 +62,21 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
     //final int color = G.sysColor();
     //final int defaultColor = Color.WHITE;
 
+    // asks ConnectivityService (a binder call), so once per list instead of for every row
+    private final boolean mobileSupported;
+
+    // uids that have log entries, read off the UI thread: counting a big log table for every row
+    // froze the list (#1524). Shared so a new list (filter switch) starts with the last result.
+    private static volatile Set<Integer> uidsWithLogs = java.util.Collections.emptySet();
+
     public AppListArrayAdapter(MainActivity activity, Context context, List<PackageInfoData> apps, boolean useOld) {
         super(context, R.layout.main_list_old, apps);
         this.useOld = true;
         this.activity = activity;
         this.context = context;
         this.listApps = apps;
+        this.mobileSupported = Api.isMobileNetworkSupported(context);
+        refreshUidsWithLogs();
     }
 
     public AppListArrayAdapter(MainActivity activity, Context context, List<PackageInfoData> apps) {
@@ -75,6 +84,27 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         this.activity = activity;
         this.context = context;
         this.listApps = apps;
+        this.mobileSupported = Api.isMobileNetworkSupported(context);
+        refreshUidsWithLogs();
+    }
+
+    private void refreshUidsWithLogs() {
+        final Set<Integer>[] loaded = new Set[1];
+        AppIcons.load(() -> {
+            Set<Integer> uids = new HashSet<>();
+            try (android.database.Cursor c = FlowManager.getDatabase(LogDatabase.class).getWritableDatabase()
+                    .rawQuery("SELECT DISTINCT `uid` FROM `LogData`", null)) {
+                while (c.moveToNext()) {
+                    uids.add(c.getInt(0));
+                }
+            }
+            loaded[0] = uids;
+        }, () -> {
+            if (!loaded[0].equals(uidsWithLogs)) {
+                uidsWithLogs = loaded[0];
+                notifyDataSetChanged();
+            }
+        });
     }
 
     @Override
@@ -91,7 +121,7 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
             holder = new AppStateHolder();
             holder.box_wifi = convertView.findViewById(R.id.itemcheck_wifi);
 
-            if (Api.isMobileNetworkSupported(context)) {
+            if (mobileSupported) {
                 holder.box_3g = addSupport(convertView, true, R.id.itemcheck_3g);
             } else {
                 removeSupport(convertView, R.id.itemcheck_3g);
@@ -125,7 +155,7 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
             // Convert an existing view
             holder = (AppStateHolder) convertView.getTag();
             holder.box_wifi = convertView.findViewById(R.id.itemcheck_wifi);
-            if (Api.isMobileNetworkSupported(context)) {
+            if (mobileSupported) {
                 holder.box_3g = addSupport(convertView, true, R.id.itemcheck_3g);
             } else {
                 removeSupport(convertView, R.id.itemcheck_3g);
@@ -194,7 +224,7 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         holder.box_wifi.setChecked(holder.app.selected_wifi);
 
 
-        if (Api.isMobileNetworkSupported(context)) {
+        if (mobileSupported) {
             holder.box_3g.setTag(holder.app);
             holder.box_3g.setChecked(holder.app.selected_3g);
         }
@@ -283,11 +313,8 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
 
     private void updateLogNotificationIcon(AppStateHolder holder) {
         try {
-            LogPreference logPreference = SQLite.select()
-                    .from(LogPreference.class)
-                    .where(LogPreference_Table.uid.eq(holder.app.uid)).querySingle();
-
-            boolean isDisabled = logPreference != null && logPreference.isDisable();
+            // cached by G after the first lookup, and kept current by G.updateLogNotification
+            boolean isDisabled = !G.canShow(holder.app.uid);
 
             holder.actionToggleLog.setImageResource(
                 isDisabled ? R.drawable.ic_notifications_off_black_24dp 
@@ -377,13 +404,9 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
 
     private void toggleLogNotification(AppStateHolder holder) {
         try {
-            LogPreference logPreference = SQLite.select()
-                    .from(LogPreference.class)
-                    .where(LogPreference_Table.uid.eq(holder.app.uid)).querySingle();
+            // the cached state: the database write of a previous toggle may not have finished yet
+            boolean currentlyDisabled = !G.canShow(holder.app.uid);
 
-            // Current state: if logPreference exists and isDisable() is true, notifications are disabled
-            boolean currentlyDisabled = logPreference != null && logPreference.isDisable();
-            
             // Toggle: if currently disabled, enable (false); if currently enabled, disable (true)
             boolean newDisabledState = !currentlyDisabled;
 
@@ -405,18 +428,7 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
     }
 
     private void updateLogsIconVisibility(AppStateHolder holder) {
-        try {
-            // Check if logs exist for this app
-            long logCount = SQLite.selectCountOf()
-                    .from(LogData.class)
-                    .where(LogData_Table.uid.eq(holder.app.uid))
-                    .count();
-
-            holder.actionViewLogs.setVisibility(logCount > 0 ? View.VISIBLE : View.GONE);
-        } catch (Exception e) {
-            Log.e(TAG, "Error checking log availability", e);
-            holder.actionViewLogs.setVisibility(View.GONE);
-        }
+        holder.actionViewLogs.setVisibility(uidsWithLogs.contains(holder.app.uid) ? View.VISIBLE : View.GONE);
     }
 
     private void openFirewallLogs(AppStateHolder holder) {

@@ -10,7 +10,7 @@ import com.raizlabs.android.dbflow.structure.BaseModel;
  */
 
 @Table(database = LogDatabase.class,cachingEnabled = true)
-//,indexGroups = { @IndexGroup(number = 1, name = "uidIndex"),})
+// index on (uid, timestamp): created by LogDatabase.Migration3
 public class LogData extends BaseModel {
     @Column
     @PrimaryKey(autoincrement = true)
