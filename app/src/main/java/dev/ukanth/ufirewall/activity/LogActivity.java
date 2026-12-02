@@ -265,13 +265,15 @@ public class LogActivity extends AppCompatActivity implements SwipeRefreshLayout
 
             if (logPresent != null && logPresent) {
                 recyclerViewAdapter.notifyDataSetChanged();
-                recyclerView.setVisibility(View.VISIBLE);
                 emptyView.setVisibility(View.GONE);
             } else {
-                recyclerView.setVisibility(View.GONE);
+                // drop rows of an earlier load (e.g. before the log was cleared)
+                recyclerViewAdapter.updateData(Collections.emptyList());
+                recyclerViewAdapter.notifyDataSetChanged();
                 showEmptyView();
             }
-            // Keep SwipeRefreshLayout visible to allow pull-to-refresh even when log is empty
+            // The empty text lies over the list: keep the list visible, so pull to refresh works (#1525)
+            recyclerView.setVisibility(View.VISIBLE);
             mSwipeLayout.setVisibility(View.VISIBLE);
 
             recyclerView.getRecycledViewPool().clear();

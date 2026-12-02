@@ -16,33 +16,41 @@
         android:background="?attr/colorPrimary"
         android:minHeight="?attr/actionBarSize" />
 
-    <TextView
-        android:id="@+id/emptydetail_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:text="@string/no_data_available"
-        android:visibility="gone" />
-
     <!-- Summary header, above the list (not scrolled with it) -->
     <include
         android:id="@+id/summary_header"
         layout="@layout/log_detail_summary"
         android:visibility="gone" />
 
-    <!-- Only the list scrolls, so rows are recycled (inside a scroll view every row was built at once) -->
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipedetailContainer"
+    <!-- The empty text lies over the list, so pull to refresh still works without entries (#1525).
+         It is not clickable: touches go through to the list below. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/detailrecyclerview"
+        <!-- Only the list scrolls, so rows are recycled (inside a scroll view every row was built at once) -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipedetailContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/detailrecyclerview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scrollbars="vertical" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <TextView
+            android:id="@+id/emptydetail_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scrollbars="vertical" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="@string/no_data_available"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Loading more indicator -->
     <TextView

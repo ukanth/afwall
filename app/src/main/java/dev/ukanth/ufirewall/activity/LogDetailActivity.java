@@ -404,8 +404,12 @@ public class LogDetailActivity extends AppCompatActivity implements SwipeRefresh
                     setupLoadMoreFunctionality();
                 }
             } else {
-                mSwipeLayout.setVisibility(View.GONE);
-                recyclerView.setVisibility(View.GONE);
+                // The empty text lies over the list: keep the list visible (and empty), so pull to
+                // refresh still works (#1525)
+                recyclerViewAdapter.updateData(Collections.emptyList());
+                recyclerViewAdapter.notifyDataSetChanged();
+                mSwipeLayout.setVisibility(View.VISIBLE);
+                recyclerView.setVisibility(View.VISIBLE);
                 summaryHeader.setVisibility(View.GONE);
                 emptyView.setVisibility(View.VISIBLE);
             }

@@ -98,13 +98,22 @@ public class LogService extends Service {
     private  NotificationManager manager;
 
     private List<String> callbackList;
-    private ExecutorService executorService;
+    private volatile ExecutorService executorService;
+
+    // Starting the watcher asks su for a shell, which can take up to its 10 s timeout (e.g. right
+    // after boot with a root that comes up late, #1518). Never on the main thread: it would freeze
+    // AFWall+ while it is open. One thread, so starts never overlap.
+    private final ExecutorService watcherStarter = Executors.newSingleThreadExecutor(
+            r -> new Thread(r, "LogService-Starter"));
+    // a start is queued or running; the health check doesn't queue another meanwhile
+    private final java.util.concurrent.atomic.AtomicBoolean watcherStarting =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
     // Dedicated single-thread scheduled executor so log-line parsing/storage runs OFF the
     // main (UI) thread. Scheduled so it can also handle timed batch flushes.
     private ScheduledExecutorService logProcessExecutor;
     private volatile boolean isShuttingDown = false;
 
-    private Shell logWatcherShell;
+    private volatile Shell logWatcherShell;
 
     /**
      * libsu delivers job results and output lines to the given executor from its own threads. If
@@ -260,7 +269,7 @@ public class LogService extends Service {
             healthCheck = new Runnable() {
                 @Override
                 public void run() {
-                    if (!isShuttingDown && !isWatcherHealthy()) {
+                    if (!isShuttingDown && !watcherStarting.get() && !isWatcherHealthy()) {
                         Log.w(TAG, "Health check: watcher unhealthy, restarting");
                         initiateLogWatcher(logPath);
                     }
@@ -330,70 +339,17 @@ public class LogService extends Service {
                     reportNotStarted(getString(R.string.log_no_target));
                     return;
                 }
-                String nextLogPath;
-                switch (log) {
-                    case "LOG":
-                        nextLogPath = getBestLogCommand();
-                        break;
-                    case "NFLOG":
-                        nextLogPath = Api.getEnhancedNflogCommand(getApplicationContext(), QUEUE_NUM);
-                        if (nextLogPath == null) {
-                            reportNotStarted(getString(R.string.log_nflog_unavailable));
-                            return;
-                        }
-                        break;
-                    default:
-                        reportNotStarted(getString(R.string.log_target_unsupported, log));
-                        return;
-                }
-
-                // Skip re-init if already watching the same path and shell is healthy.
-                if (isWatcherHealthy() && nextLogPath.equals(logPath)) {
-                    Log.i(TAG, "Log watcher already running for: " + logPath);
+                if (!"LOG".equals(log) && !"NFLOG".equals(log)) {
+                    reportNotStarted(getString(R.string.log_target_unsupported, log));
                     return;
                 }
-
-                logPath = nextLogPath;
-                // a reason from an earlier attempt (e.g. no target chosen yet) no longer applies
-                lastStartFailure = null;
-                Log.i(TAG, "Starting Log Service: " + logPath + " for LogTarget: " + G.logTarget());
-                if (logProcessExecutor == null || logProcessExecutor.isShutdown() || logProcessExecutor.isTerminated()) {
-                    logProcessExecutor = Executors.newSingleThreadScheduledExecutor();
-                }
-                // Pass an Executor so libsu delivers onAddElement off the main thread.
-                callbackList = new CallbackList<String>(nonRejecting(logProcessExecutor)) {
-                    @Override
-                    public void onAddElement(String line) {
-                        // Handle device suspend/resume scenarios
-                        if(line.contains("suspend exit") || line.contains("PM: suspend exit")) {
-                            restartWatcher(logPath);
-                        }
-                        
-                        // Handle log rotation or kernel ring buffer wrap
-                        if(line.contains("log_buf_len") || line.contains("Buffer wrap")) {
-                            restartWatcher(logPath);
-                        }
-
-                        // Process iptables/netfilter log entries
-                        if(line.contains("{AFL}")) {
-                            if (startFailureNotified) {
-                                // logging works now: the earlier "could not start" is stale
-                                startFailureNotified = false;
-                                dev.ukanth.ufirewall.util.Notifications.cancel(getApplicationContext(),
-                                        Api.LOG_WATCHER_FAILED_NOTIFICATION_ID);
-                            }
-                            lastStartFailure = null; // logging works
-                            storeLogInfo(line, getApplicationContext());
-                        } else if (!line.trim().isEmpty()) {
-                            // stderr is merged in: keep the last message in case the watcher dies
-                            String trimmed = line.trim();
-                            lastWatcherOutput = trimmed.length() > 300 ? trimmed.substring(0, 300) : trimmed;
-                        }
-                    }
-                };
-                initiateLogWatcher(logPath);
-                scheduleHealthCheck();
+                // startForeground() is due within 5 s of startForegroundService(), and finding the
+                // command and the root shell can take longer: go foreground first.
                 createNotification();
+                scheduleHealthCheck();
+                final String target = log;
+                watcherStarting.set(true);
+                runOnStarter(() -> prepareWatcher(target));
 
             } else {
                 Log.i(TAG, "Unable to start log service. LogTarget is empty");
@@ -402,6 +358,91 @@ public class LogService extends Service {
                 stopSelf();
             }
         }
+    }
+
+    /**
+     * Run a watcher start on the starter thread (never the main thread, see {@link #watcherStarter}).
+     */
+    private void runOnStarter(Runnable start) {
+        try {
+            watcherStarter.execute(() -> {
+                try {
+                    start.run();
+                } catch (Exception e) {
+                    Log.e(TAG, "Log watcher start failed: " + e.getMessage(), e);
+                } finally {
+                    watcherStarting.set(false);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            // the service is being destroyed
+            watcherStarting.set(false);
+        }
+    }
+
+    /**
+     * Find the command for the log target and start the watcher. Starter thread only: both steps
+     * run shell commands.
+     */
+    private void prepareWatcher(String target) {
+        if (isShuttingDown) {
+            return;
+        }
+        String nextLogPath;
+        if ("NFLOG".equals(target)) {
+            nextLogPath = Api.getEnhancedNflogCommand(getApplicationContext(), QUEUE_NUM);
+            if (nextLogPath == null) {
+                reportNotStarted(getString(R.string.log_nflog_unavailable));
+                return;
+            }
+        } else {
+            nextLogPath = getBestLogCommand();
+        }
+        // Skip re-init if already watching the same path and shell is healthy.
+        if (isWatcherHealthy() && nextLogPath.equals(logPath)) {
+            Log.i(TAG, "Log watcher already running for: " + logPath);
+            return;
+        }
+
+        logPath = nextLogPath;
+        // a reason from an earlier attempt (e.g. no target chosen yet) no longer applies
+        lastStartFailure = null;
+        Log.i(TAG, "Starting Log Service: " + logPath + " for LogTarget: " + G.logTarget());
+        if (logProcessExecutor == null || logProcessExecutor.isShutdown() || logProcessExecutor.isTerminated()) {
+            logProcessExecutor = Executors.newSingleThreadScheduledExecutor();
+        }
+        // Pass an Executor so libsu delivers onAddElement off the main thread.
+        callbackList = new CallbackList<String>(nonRejecting(logProcessExecutor)) {
+            @Override
+            public void onAddElement(String line) {
+                // Handle device suspend/resume scenarios
+                if(line.contains("suspend exit") || line.contains("PM: suspend exit")) {
+                    restartWatcher(logPath);
+                }
+                
+                // Handle log rotation or kernel ring buffer wrap
+                if(line.contains("log_buf_len") || line.contains("Buffer wrap")) {
+                    restartWatcher(logPath);
+                }
+
+                // Process iptables/netfilter log entries
+                if(line.contains("{AFL}")) {
+                    if (startFailureNotified) {
+                        // logging works now: the earlier "could not start" is stale
+                        startFailureNotified = false;
+                        dev.ukanth.ufirewall.util.Notifications.cancel(getApplicationContext(),
+                                Api.LOG_WATCHER_FAILED_NOTIFICATION_ID);
+                    }
+                    lastStartFailure = null; // logging works
+                    storeLogInfo(line, getApplicationContext());
+                } else if (!line.trim().isEmpty()) {
+                    // stderr is merged in: keep the last message in case the watcher dies
+                    String trimmed = line.trim();
+                    lastWatcherOutput = trimmed.length() > 300 ? trimmed.substring(0, 300) : trimmed;
+                }
+            }
+        };
+        startWatcherNow(logPath);
     }
 
     private void restartWatcher(String logPath) {
@@ -600,7 +641,18 @@ public class LogService extends Service {
     }
 
 
+    /**
+     * (Re)start the watcher on the starter thread; safe to call from any thread.
+     */
     private void initiateLogWatcher(String logCommand) {
+        watcherStarting.set(true);
+        runOnStarter(() -> startWatcherNow(logCommand));
+    }
+
+    /**
+     * Starter thread only: may wait up to 10 s for su.
+     */
+    private void startWatcherNow(String logCommand) {
         // Clear/remove existing tasks
         if(executorService != null) {
             executorService.shutdownNow();
@@ -625,16 +677,30 @@ public class LogService extends Service {
                     Log.e(TAG, "Failed to create root shell for log watcher", e);
                     return;
                 }
+                if (isShuttingDown) {
+                    // the service stopped while su was being asked
+                    closeLogWatcher();
+                    return;
+                }
             }
             if (!logWatcherShell.isRoot()) {
                 // build() falls back to a plain shell when there is no root. dmesg and /proc/kmsg
                 // can't be read from it (Android kills dmesg with SIGSYS), and its polling loop
-                // would respawn it forever.
+                // would respawn it forever. The health check tries again every minute, so logging
+                // starts by itself once root comes up (e.g. a root that starts late after boot).
                 closeLogWatcher();
                 reportNotStarted(getString(R.string.log_watcher_no_root));
                 return;
             }
-            
+            if (getString(R.string.log_watcher_no_root).equals(lastStartFailure)) {
+                // root is here now: "needs root" no longer applies
+                lastStartFailure = null;
+                startFailureNotified = false;
+                dev.ukanth.ufirewall.util.Notifications.cancel(getApplicationContext(),
+                        Api.LOG_WATCHER_FAILED_NOTIFICATION_ID);
+                Log.i(TAG, "Root is available now, starting the log watcher");
+            }
+
             Log.i(TAG, "Starting log watcher with command: " + logCommand);
             watcherStartedAt = SystemClock.elapsedRealtime();
             final long startedAt = watcherStartedAt;
@@ -1026,6 +1092,9 @@ public class LogService extends Service {
 
         // Set shutdown flag to prevent new tasks from starting.
         isShuttingDown = true;
+
+        // No new starts; one waiting for su closes its shell itself when it sees isShuttingDown.
+        watcherStarter.shutdownNow();
 
         // Close log watcher shell first to stop generating new tasks.
         closeLogWatcher();
