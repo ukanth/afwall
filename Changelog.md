@@ -18,7 +18,10 @@ AFWall+ v5.1.0
     Fixed: DNS blocked for the system resolver's dns user (#1515); tethering DNS user rule added several times (#1510)
     Fixed: IPv6 rules stayed in force after turning IPv6 support off (#1495)
     Fixed: Log - blocked LAN connections of apps allowed on Wi-Fi were missing; log details ignored Android's 24-hour setting (#1519)
-    Fixed: Log monitoring crashed repeatedly without root (#1518)
+    Fixed: Log monitoring crashed repeatedly without root; it now starts by itself once root is available (e.g. root that comes up late after boot), without freezing AFWall+ (#1518)
+    Fixed: App list was slow and could freeze with a large log, e.g. when switching between All/Core/System/User (#1524)
+    Fixed: Pull to refresh didn't work on an empty log (#1525)
+    Fixed: Apps sharing a UID without a launcher (e.g. Google Calendar Sync Adapter) were missing from the app list and blocked (#1526)
     Fixed: Manage Profiles ignored the chosen theme (#1512)
     Fixed: AFWall+ detected as an Xposed module by LSPosed/Vector (#1522)
 

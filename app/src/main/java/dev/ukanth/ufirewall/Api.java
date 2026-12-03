@@ -136,6 +136,7 @@ import dev.ukanth.ufirewall.customrules.CustomRule_Table;
 import dev.ukanth.ufirewall.util.ApkInfo;
 import dev.ukanth.ufirewall.util.AppRuleHelper;
 import dev.ukanth.ufirewall.util.BackupHelper;
+import dev.ukanth.ufirewall.util.InternetGrants;
 import dev.ukanth.ufirewall.util.BackupStorage;
 import dev.ukanth.ufirewall.util.CustomScript;
 import dev.ukanth.ufirewall.util.G;
@@ -2869,7 +2870,7 @@ public final class Api {
             return;
         }
         // null = unknown (then nothing is filtered out)
-        Set<String> withInternet = showAllApps() ? null : packagesHoldingInternet();
+        InternetGrants withInternet = showAllApps() ? null : packagesHoldingInternet();
         // updated system apps (WebView, ...) have their APK in /data too: ask which are third-party
         Set<String> thirdParty = new HashSet<>();
         try {
@@ -2887,10 +2888,10 @@ public final class Api {
                 continue;
             }
             String pkg = parsed.packageName;
-            if (withInternet != null && !withInternet.contains(pkg)) {
+            int uid = parsed.uid;
+            if (withInternet != null && !withInternet.holds(pkg, uid)) {
                 continue;
             }
-            int uid = parsed.uid;
             // only app UIDs; shared system UIDs (1000, 1073, ...) are listed as special entries
             if (visiblePackages.contains(pkg) || uid % 100000 < android.os.Process.FIRST_APPLICATION_UID) {
                 continue;
@@ -2938,27 +2939,30 @@ public final class Api {
     }
 
     /**
-     * @return packages granted INTERNET, from one root "dumpsys package packages" pass (checking
-     * each package separately made list loading far too slow), or null if it can't be determined
+     * @return packages granted INTERNET, from one root "dumpsys package" pass for packages and one
+     * for shared UIDs (checking each package separately made list loading far too slow), or null
+     * if it can't be determined
      */
-    private static Set<String> packagesHoldingInternet() {
+    private static InternetGrants packagesHoldingInternet() {
         try {
-            Shell.Result result = Shell.cmd("dumpsys package packages | grep -E '^  Package \\[|android.permission.INTERNET: granted=true'").exec();
+            Shell.Result result = Shell.cmd("dumpsys package packages | grep -E " + InternetGrants.PACKAGES_GREP).exec();
             if (!result.isSuccess() && result.getOut().isEmpty()) {
                 return null;
             }
-            Pattern packageLine = Pattern.compile("^  Package \\[([^\\]]+)\\]");
-            Set<String> packages = new HashSet<>();
-            String current = null;
-            for (String line : result.getOut()) {
-                Matcher m = packageLine.matcher(line);
-                if (m.find()) {
-                    current = m.group(1);
-                } else if (current != null && line.contains("android.permission.INTERNET: granted=true")) {
-                    packages.add(current);
-                }
+            // shared-UID packages (e.g. the Google Calendar Sync Adapter) have their grants only
+            // under their shared user (#1526)
+            List<String> shared = null;
+            try {
+                shared = Shell.cmd("dumpsys package shared-users | grep -E " + InternetGrants.SHARED_USERS_GREP).exec().getOut();
+            } catch (Exception e) {
+                Log.w(TAG, "Unable to read INTERNET grants of shared UIDs: " + e.getMessage());
             }
-            return packages.isEmpty() ? null : packages;
+            if (shared == null || shared.isEmpty()) {
+                // unknown for shared-UID packages: rather show them all than hide some
+                Log.w(TAG, "No shared UID grants read, not filtering hidden apps by INTERNET");
+                return null;
+            }
+            return InternetGrants.parse(result.getOut(), shared);
         } catch (Exception e) {
             Log.w(TAG, "Unable to read INTERNET permission grants: " + e.getMessage());
             return null;
