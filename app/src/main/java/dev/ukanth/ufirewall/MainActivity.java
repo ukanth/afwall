@@ -2393,13 +2393,16 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
                                 // error exit -> assume the rules are still enabled
                                 // we shouldn't wind up in this situation, but if we do, the user's
                                 // best bet is to click Apply then toggle Enabled again
-                                try {
-                                    progress.dismiss();
-                                } catch (Exception ex) {
-                                }
                                 boolean nowEnabled = state.exitCode != 0;
+                                // this runs on the root shell thread: a dismiss() from here is
+                                // posted and crashed if the activity was gone by then
                                 runOnUiThread(() -> {
+                                    dismissProgress();
                                     Api.setEnabled(ctx, nowEnabled, true);
+                                    MainActivity activity = activityReference.get();
+                                    if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+                                        return;
+                                    }
                                     menuSetApplyOrSave(mainMenu, nowEnabled);
                                     refreshHeader();
                                 });
@@ -2413,19 +2416,30 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
 
         @Override
-        protected void onPostExecute(Boolean aVoid) {
-            super.onPostExecute(aVoid);
-            if (!aVoid) {
+        protected void onPostExecute(Boolean started) {
+            super.onPostExecute(started);
+            if (!Boolean.TRUE.equals(started)) {
                 Toast.makeText(ctx, ctx.getString(R.string.error_su_toast), Toast.LENGTH_SHORT).show();
-                try {
-                    progress.dismiss();
-                    progress = null;
-                } catch (Exception ex) {
-                } finally {
-                    assert progress != null;
-                    progress.dismiss();
-                    progress = null;
+                dismissProgress();
+            }
+        }
+
+        /**
+         * On the UI thread only; the dialog's window is gone once the activity is destroyed.
+         */
+        private void dismissProgress() {
+            MaterialDialog dialog = progress;
+            progress = null;
+            MainActivity activity = activityReference.get();
+            if (dialog == null || activity == null || activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            try {
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
                 }
+            } catch (Exception ex) {
+                Log.w(Api.TAG, "Unable to dismiss purge dialog: " + ex.getMessage());
             }
         }
     }
