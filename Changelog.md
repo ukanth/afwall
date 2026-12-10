@@ -22,6 +22,8 @@ AFWall+ v5.1.0
     Fixed: App list was slow and could freeze with a large log, e.g. when switching between All/Core/System/User (#1524)
     Fixed: Pull to refresh didn't work on an empty log (#1525)
     Fixed: Apps sharing a UID without a launcher (e.g. Google Calendar Sync Adapter) were missing from the app list and blocked (#1526)
+    Fixed: Log monitoring slowly used up memory and crashed (OutOfMemoryError) on devices with many blocked connections
+    Fixed: Show rules froze ("AFWall+ isn't responding") with a very large rule set; long sections now show the first 2000 lines, Copy/Export keep everything
     Fixed: Manage Profiles ignored the chosen theme (#1512)
     Fixed: AFWall+ detected as an Xposed module by LSPosed/Vector (#1522)
 
