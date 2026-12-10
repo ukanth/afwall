@@ -16,12 +16,13 @@ public final class InternetGrants {
     /** grep pattern for "dumpsys package packages" */
     public static final String PACKAGES_GREP = "'^  Package \\[|android.permission.INTERNET: granted=true'";
     /** grep pattern for "dumpsys package shared-users" */
-    public static final String SHARED_USERS_GREP = "'^  SharedUser \\[|^    appId=|android.permission.INTERNET: granted=true'";
+    public static final String SHARED_USERS_GREP = "'^  SharedUser \\[|^    (appId|userId)=|android.permission.INTERNET: granted=true'";
 
     private static final String GRANTED = "android.permission.INTERNET: granted=true";
     private static final Pattern PACKAGE_LINE = Pattern.compile("^  Package \\[([^\\]]+)\\]");
     private static final Pattern SHARED_USER_LINE = Pattern.compile("^  SharedUser \\[");
-    private static final Pattern APP_ID_LINE = Pattern.compile("^    appId=(\\d+)");
+    // "appId=" on newer Android, "userId=" on Android 11 and older
+    private static final Pattern APP_ID_LINE = Pattern.compile("^    (?:appId|userId)=(\\d+)");
 
     private final Set<String> packages;
     private final Set<Integer> sharedAppIds;

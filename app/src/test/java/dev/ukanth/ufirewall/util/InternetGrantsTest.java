@@ -56,6 +56,20 @@ public class InternetGrantsTest {
     }
 
     @Test
+    public void android11SharedUserHasUserIdInsteadOfAppId() {
+        // "dumpsys package shared-users" on Android 11 (Xiaomi, MIUI 12)
+        List<String> shared = Arrays.asList(
+                "  SharedUser [com.google.android.calendar.uid.shared] (12ae692):",
+                "    userId=10132",
+                "    Packages",
+                "      PackageSetting{91b48da com.google.android.syncadapters.calendar/10132}",
+                "    install permissions:",
+                "      android.permission.INTERNET: granted=true");
+        InternetGrants g = InternetGrants.parse(PACKAGES, shared);
+        assertTrue(g.holds("com.google.android.syncadapters.calendar", 10132));
+    }
+
+    @Test
     public void packageGrants() {
         InternetGrants g = InternetGrants.parse(PACKAGES, SHARED_USERS);
         assertTrue(g.holds("com.example.browser", 10250));
