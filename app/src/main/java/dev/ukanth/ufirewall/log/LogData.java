@@ -9,7 +9,9 @@ import com.raizlabs.android.dbflow.structure.BaseModel;
  * Created by ukanth on 17/1/16.
  */
 
-@Table(database = LogDatabase.class,cachingEnabled = true)
+// No model cache: DBFlow's default cache is a HashMap that is never trimmed, so every saved
+// packet stayed in memory until the log service ran out of it (OutOfMemoryError in save()).
+@Table(database = LogDatabase.class)
 // index on (uid, timestamp): created by LogDatabase.Migration3
 public class LogData extends BaseModel {
     @Column

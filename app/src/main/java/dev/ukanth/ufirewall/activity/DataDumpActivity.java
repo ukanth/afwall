@@ -57,6 +57,7 @@ import dev.ukanth.ufirewall.Api;
 import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.log.Log;
 import dev.ukanth.ufirewall.util.BackupStorage;
+import dev.ukanth.ufirewall.util.DumpText;
 import dev.ukanth.ufirewall.util.G;
 import dev.ukanth.ufirewall.util.ThemeHelper;
 
@@ -222,13 +223,13 @@ public abstract class DataDumpActivity extends AppCompatActivity {
             case "ipv4_rules":
                 rulesTitle.setText(getString(R.string.ipv4_rules_title));
                 rulesStatus.setText(getString(R.string.ready));
-                rulesContent.setText(trimmedContent);
+                show(rulesContent, trimmedContent, false);
                 break;
                 
             case "ipv6_rules":
                 rulesTitle.setText(getString(R.string.ipv6_rules_title));
                 rulesStatus.setText(getString(R.string.ready));
-                rulesContent.setText(trimmedContent);
+                show(rulesContent, trimmedContent, false);
                 break;
                 
             case "interfaces":
@@ -236,32 +237,48 @@ public abstract class DataDumpActivity extends AppCompatActivity {
                 interfacesCard.setVisibility(View.VISIBLE);
                 String existingInterfaces = interfacesContent.getText().toString();
                 if (!existingInterfaces.isEmpty()) {
-                    interfacesContent.setText(existingInterfaces + "\n\n" + trimmedContent);
+                    show(interfacesContent, existingInterfaces + "\n\n" + trimmedContent, false);
                 } else {
-                    interfacesContent.setText(trimmedContent);
+                    show(interfacesContent, trimmedContent, false);
                 }
                 break;
                 
             case "system":
                 systemCard.setVisibility(View.VISIBLE);
-                systemContent.setText(trimmedContent);
+                show(systemContent, trimmedContent, false);
                 break;
                 
             case "preferences":
                 preferencesCard.setVisibility(View.VISIBLE);
                 String existingPrefs = preferencesContent.getText().toString();
                 if (!existingPrefs.isEmpty()) {
-                    preferencesContent.setText(existingPrefs + "\n\n" + trimmedContent);
+                    show(preferencesContent, existingPrefs + "\n\n" + trimmedContent, false);
                 } else {
-                    preferencesContent.setText(trimmedContent);
+                    show(preferencesContent, trimmedContent, false);
                 }
                 break;
                 
             case "logcat":
                 logcatCard.setVisibility(View.VISIBLE);
-                logcatContent.setText(trimmedContent);
+                // newest entries are at the end
+                show(logcatContent, trimmedContent, true);
                 break;
         }
+    }
+
+    /**
+     * Set at most {@link DumpText#MAX_LINES} lines: a TextView in a scroll view draws all of its
+     * lines on the main thread, and a huge dump caused ANRs. Copy, Export and Send report use the
+     * full dump.
+     */
+    private void show(TextView view, String text, boolean keepEnd) {
+        DumpText.Capped capped = DumpText.cap(text, DumpText.MAX_LINES, keepEnd);
+        if (capped.hidden == 0) {
+            view.setText(capped.text);
+            return;
+        }
+        String note = getString(R.string.dump_lines_hidden, capped.hidden);
+        view.setText(keepEnd ? note + "\n\n" + capped.text : capped.text + "\n\n" + note);
     }
 
     private void updateModernTextSize(float sizeDelta) {

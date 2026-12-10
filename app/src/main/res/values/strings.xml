@@ -84,6 +84,7 @@
     <string name="showrules_title">Iptables rules</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
+    <string name="dump_lines_hidden">… %1$d more lines not shown. Use Copy or Export for the full output.</string>
     <string name="Search">Search</string>
     <string name="flushRulesConfirm">Flush all iptables rules?</string>
     <string name="confirmMsg">Completely DISABLE the firewall?</string>
