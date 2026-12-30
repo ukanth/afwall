@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.text.format.Formatter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,14 +15,13 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.LinearLayout;
 
 import java.util.List;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
-import com.raizlabs.android.dbflow.config.FlowManager;
-import com.raizlabs.android.dbflow.sql.language.SQLite;
 
 import dev.ukanth.ufirewall.Api;
 import dev.ukanth.ufirewall.Api.PackageInfoData;
@@ -29,23 +29,11 @@ import dev.ukanth.ufirewall.MainActivity;
 import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.activity.AppDetailActivity;
 import dev.ukanth.ufirewall.activity.AppRulesActivity;
-import dev.ukanth.ufirewall.log.Log;
-import dev.ukanth.ufirewall.log.LogData;
-import dev.ukanth.ufirewall.log.LogDatabase;
-import dev.ukanth.ufirewall.log.LogData_Table;
-import dev.ukanth.ufirewall.util.AppRuleHelper;
-import dev.ukanth.ufirewall.util.G;
-import dev.ukanth.ufirewall.util.DataUsageParser;
-import dev.ukanth.ufirewall.util.ThemeHelper;
+import dev.ukanth.ufirewall.activity.LogDetailActivity;
+import dev.ukanth.ufirewall.log.LogHistory;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import android.graphics.Color;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
 import android.content.res.ColorStateList;
-import androidx.core.content.ContextCompat;
 import androidx.core.widget.CompoundButtonCompat;
 
 public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
@@ -57,17 +45,12 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
     private final Activity activity;
 
     private boolean useOld = false;
-    private Set<Integer> expandedPositions = new HashSet<>();
 
     //final int color = G.sysColor();
     //final int defaultColor = Color.WHITE;
 
     // asks ConnectivityService (a binder call), so once per list instead of for every row
     private final boolean mobileSupported;
-
-    // uids that have log entries, read off the UI thread: counting a big log table for every row
-    // froze the list (#1524). Shared so a new list (filter switch) starts with the last result.
-    private static volatile Set<Integer> uidsWithLogs = java.util.Collections.emptySet();
 
     public AppListArrayAdapter(MainActivity activity, Context context, List<PackageInfoData> apps, boolean useOld) {
         super(context, R.layout.main_list_old, apps);
@@ -76,7 +59,6 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         this.context = context;
         this.listApps = apps;
         this.mobileSupported = Api.isMobileNetworkSupported(context);
-        refreshUidsWithLogs();
     }
 
     public AppListArrayAdapter(MainActivity activity, Context context, List<PackageInfoData> apps) {
@@ -85,26 +67,6 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         this.context = context;
         this.listApps = apps;
         this.mobileSupported = Api.isMobileNetworkSupported(context);
-        refreshUidsWithLogs();
-    }
-
-    private void refreshUidsWithLogs() {
-        final Set<Integer>[] loaded = new Set[1];
-        AppIcons.load(() -> {
-            Set<Integer> uids = new HashSet<>();
-            try (android.database.Cursor c = FlowManager.getDatabase(LogDatabase.class).getWritableDatabase()
-                    .rawQuery("SELECT DISTINCT `uid` FROM `LogData`", null)) {
-                while (c.moveToNext()) {
-                    uids.add(c.getInt(0));
-                }
-            }
-            loaded[0] = uids;
-        }, () -> {
-            if (!loaded[0].equals(uidsWithLogs)) {
-                uidsWithLogs = loaded[0];
-                notifyDataSetChanged();
-            }
-        });
     }
 
     @Override
@@ -189,11 +151,9 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
 
         holder.text.setText(holder.app.toStringForList(G.showUid(), G.showPackageName()));
 
-        final int id = holder.app.uid;
         final View finalConvertView = convertView;
-        final int finalPosition = position;
-        holder.icon.setOnClickListener(v -> toggleExpansion(finalConvertView, finalPosition));
-        holder.text.setOnClickListener(v -> toggleExpansion(finalConvertView, finalPosition));
+        holder.icon.setOnClickListener(v -> toggleExpansion(finalConvertView));
+        holder.text.setOnClickListener(v -> toggleExpansion(finalConvertView));
 
 
         ApplicationInfo info = holder.app.appinfo;
@@ -247,83 +207,148 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
 
         applyCheckboxTint(holder);
 
-        setupExpandableView(holder, convertView, position);
+        setupExpandableView(holder, convertView);
         addEventListenter(holder);
 
         return convertView;
     }
 
-    private void toggleExpansion(View convertView, int position) {
-        AppStateHolder holder = (AppStateHolder) convertView.getTag();
-        if (expandedPositions.contains(position)) {
-            expandedPositions.remove(position);
-            holder.expandedOptions.setVisibility(View.GONE);
-        } else {
-            expandedPositions.add(position);
-            holder.expandedOptions.setVisibility(View.VISIBLE);
-            updateLogStatistics(holder);
-            updateDataUsageStats(holder);
-        }
+    // UIDs of the open rows; not by position, which changes with the sorting and the filter
+    private static final Set<Integer> expanded = new HashSet<>();
+
+    // shown at once when a row is bound again (each tapped check box does that)
+    private final Map<Integer, AppInsight> insights = new HashMap<>();
+
+    /** Close all rows, for a new list screen. */
+    public static void collapseAll() {
+        expanded.clear();
     }
 
-    private void setupExpandableView(AppStateHolder holder, View convertView, int position) {
-        holder.expandedOptions = convertView.findViewById(R.id.expanded_options);
-        holder.actionToggleLog = convertView.findViewById(R.id.action_toggle_log);
-        holder.actionOpenApp = convertView.findViewById(R.id.action_open_app);
-        holder.actionViewLogs = convertView.findViewById(R.id.action_view_logs);
-        holder.actionDirectRules = convertView.findViewById(R.id.action_direct_rules);
-        holder.blockedCount = convertView.findViewById(R.id.blocked_count);
-        holder.lastActivity = convertView.findViewById(R.id.last_activity);
-        holder.lastBlockedDestination = convertView.findViewById(R.id.last_blocked_destination);
-        holder.dataUsage = convertView.findViewById(R.id.data_usage);
-
-        if (expandedPositions.contains(position)) {
-            holder.expandedOptions.setVisibility(View.VISIBLE);
-            updateLogStatistics(holder);
-            updateDataUsageStats(holder);
-        } else {
-            holder.expandedOptions.setVisibility(View.GONE);
+    private void toggleExpansion(View row) {
+        AppStateHolder holder = (AppStateHolder) row.getTag();
+        if (!expanded.remove(holder.app.uid)) {
+            expanded.add(holder.app.uid);
+            insights.remove(holder.app.uid); // current numbers for a row opened again
         }
+        showQuickView(holder);
+    }
 
-        updateLogNotificationIcon(holder);
-        updateLogsIconVisibility(holder);
-        applyThemeColors(holder);
+    private void setupExpandableView(AppStateHolder holder, View convertView) {
+        if (holder.quickView == null) {
+            holder.quickView = convertView.findViewById(R.id.expanded_options);
+            holder.usage = convertView.findViewById(R.id.quick_usage);
+            holder.usageBar = convertView.findViewById(R.id.quick_usage_bar);
+            holder.usageWifi = convertView.findViewById(R.id.quick_usage_wifi);
+            holder.usageMobile = convertView.findViewById(R.id.quick_usage_mobile);
+            holder.usageDetail = convertView.findViewById(R.id.quick_usage_detail);
+            holder.blocked = convertView.findViewById(R.id.quick_blocked);
+            holder.blockedBars = convertView.findViewById(R.id.quick_blocked_bars);
+            holder.blockedDetail = convertView.findViewById(R.id.quick_blocked_detail);
+            holder.last = convertView.findViewById(R.id.quick_last);
+            holder.actionDetails = convertView.findViewById(R.id.action_details);
+            holder.actionLog = convertView.findViewById(R.id.action_view_logs);
+            holder.actionRules = convertView.findViewById(R.id.action_direct_rules);
+            holder.actionAlerts = convertView.findViewById(R.id.action_toggle_log);
+            applyQuickViewColors(holder, convertView);
+            holder.actionDetails.setOnClickListener(v -> open(AppDetailActivity.class,
+                    new Intent().putExtra(AppDetailActivity.EXTRA_UID, holder.app.uid)));
+            holder.actionLog.setOnClickListener(v -> open(LogDetailActivity.class,
+                    new Intent().putExtra("DATA", holder.app.uid)));
+            holder.actionRules.setOnClickListener(v -> open(AppRulesActivity.class, new Intent()
+                    .putExtra(AppRulesActivity.EXTRA_UID, holder.app.uid)
+                    .putExtra(AppRulesActivity.EXTRA_PACKAGE, holder.app.pkgName)
+                    .putExtra(AppRulesActivity.EXTRA_LABEL, holder.app.toString().trim())));
+            holder.actionAlerts.setOnClickListener(v -> {
+                G.setBlockedAlerts(context, holder.app.uid, !G.canShow(holder.app.uid));
+                showAlertsState(holder);
+            });
+        }
+        showQuickView(holder);
+    }
 
-        holder.actionToggleLog.setOnClickListener(v -> {
-            Log.d(TAG, "Notification toggle clicked for UID: " + holder.app.uid);
-            toggleLogNotification(holder);
-        });
-        holder.actionOpenApp.setOnClickListener(v -> {
-            Log.d(TAG, "Open app settings clicked for: " + holder.app.pkgName);
-            openAppSettings(holder);
-        });
-        holder.actionViewLogs.setOnClickListener(v -> {
-            Log.d(TAG, "View logs clicked for UID: " + holder.app.uid);
-            openFirewallLogs(holder);
-        });
-        if (holder.actionDirectRules != null) {
-            holder.actionDirectRules.setVisibility(G.enableCustomRules()
-                    && AppRuleHelper.supportsUid(holder.app.uid) ? View.VISIBLE : View.GONE);
-            holder.actionDirectRules.setOnClickListener(v -> {
-                Log.d(TAG, "Direct rules clicked for UID: " + holder.app.uid);
-                openDirectRules(holder);
+    private void open(Class<? extends Activity> screen, Intent extras) {
+        activity.startActivity(new Intent(activity, screen).putExtras(extras));
+    }
+
+    private void applyQuickViewColors(AppStateHolder holder, View row) {
+        int textColor = G.textPrimaryColor(context);
+        holder.quickView.setBackgroundColor(ThemeHelper.cardColor(context));
+        TextView[] texts = {row.findViewById(R.id.quick_usage_title), holder.usage, holder.usageDetail,
+                row.findViewById(R.id.quick_blocked_title), holder.blocked, holder.blockedDetail, holder.last,
+                holder.actionDetails, holder.actionLog, holder.actionRules, holder.actionAlerts};
+        for (TextView text : texts) {
+            text.setTextColor(textColor);
+            text.setCompoundDrawableTintList(ColorStateList.valueOf(textColor));
+        }
+        holder.usageWifi.setBackgroundColor(ThemeHelper.wifiColor(context));
+        holder.usageMobile.setBackgroundColor(ThemeHelper.mobileColor(context));
+    }
+
+    private void showQuickView(AppStateHolder holder) {
+        final PackageInfoData app = holder.app;
+        if (!expanded.contains(app.uid)) {
+            holder.quickView.setVisibility(View.GONE);
+            return;
+        }
+        holder.quickView.setVisibility(View.VISIBLE);
+        holder.actionRules.setVisibility(G.enableCustomRules() && AppRuleHelper.supportsUid(app.uid)
+                ? View.VISIBLE : View.GONE);
+        showAlertsState(holder);
+        AppInsight known = insights.get(app.uid);
+        showInsight(holder, known);
+        if (known == null) {
+            AppInsight.load(context, app.uid, 30, insight -> {
+                insights.put(app.uid, insight);
+                // the row may show another app by now
+                if (holder.app == app) {
+                    showInsight(holder, insight);
+                }
             });
         }
     }
 
-    private void updateLogNotificationIcon(AppStateHolder holder) {
-        try {
-            // cached by G after the first lookup, and kept current by G.updateLogNotification
-            boolean isDisabled = !G.canShow(holder.app.uid);
+    private void showAlertsState(AppStateHolder holder) {
+        boolean on = G.canShow(holder.app.uid);
+        holder.actionAlerts.setText(on ? R.string.app_action_alerts_on : R.string.app_action_alerts_off);
+        holder.actionAlerts.setCompoundDrawablesRelativeWithIntrinsicBounds(0, on
+                ? R.drawable.ic_notifications_on_black_24dp : R.drawable.ic_notifications_off_black_24dp, 0, 0);
+        // the new icon doesn't take over the tint
+        holder.actionAlerts.setCompoundDrawableTintList(ColorStateList.valueOf(G.textPrimaryColor(context)));
+    }
 
-            holder.actionToggleLog.setImageResource(
-                isDisabled ? R.drawable.ic_notifications_off_black_24dp 
-                           : R.drawable.ic_notifications_on_black_24dp
-            );
-        } catch (Exception e) {
-            Log.e(TAG, "Error updating notification icon", e);
-            holder.actionToggleLog.setImageResource(R.drawable.ic_notifications_on_black_24dp);
+    /** @param insight null: still loading */
+    private void showInsight(AppStateHolder holder, AppInsight insight) {
+        DataUsage.Usage usage = insight != null ? insight.usage : null;
+        holder.usage.setText(insight == null ? "…"
+                : usage != null ? Formatter.formatFileSize(context, usage.total()) : "–");
+        holder.usageBar.setVisibility(usage != null && usage.total() > 0 ? View.VISIBLE : View.INVISIBLE);
+        AppDetailActivity.setSplit(holder.usageWifi, holder.usageMobile, usage);
+        holder.usageDetail.setText(insight == null ? ""
+                : usage != null ? context.getString(R.string.app_quick_split,
+                        Formatter.formatFileSize(context, usage.wifi), Formatter.formatFileSize(context, usage.mobile))
+                : context.getString(R.string.app_quick_unavailable));
+
+        // without the log nothing is counted: a 0 would be wrong
+        boolean counted = insight != null && (insight.blocked.total > 0
+                || G.enableLogService() && LogHistory.get(context).days() > 0);
+        holder.blocked.setText(insight == null ? "…" : counted ? String.valueOf(insight.blocked.total) : "–");
+        holder.blockedBars.setVisibility(counted || insight == null ? View.VISIBLE : View.GONE);
+        holder.blockedBars.show(counted ? insight.blocked.days : new int[0], null,
+                ThemeHelper.blockedColor(context), 0);
+        holder.blockedDetail.setVisibility(insight != null && !counted ? View.VISIBLE : View.GONE);
+        holder.blockedDetail.setText(G.enableLogService()
+                ? R.string.app_quick_unavailable : R.string.app_quick_log_off);
+
+        LogHistory.Target last = insight != null ? insight.last : null;
+        holder.last.setVisibility(last != null ? View.VISIBLE : View.GONE);
+        if (last != null) {
+            String detail = AppInsight.describe(context, last);
+            holder.last.setText(context.getString(R.string.app_quick_last, AppInsight.ago(last.time),
+                    detail.isEmpty() ? last.address : last.address + " · " + detail));
         }
+        int rules = insight != null ? insight.rules : 0;
+        holder.actionRules.setText(rules > 0 ? context.getString(R.string.app_action_rules_count, rules)
+                : context.getString(R.string.app_action_rules));
     }
 
     /**
@@ -372,169 +397,6 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         // appinfo is null for packages hidden from PackageManager (found via root)
         return app.pkgName.startsWith("dev.afwall.special.")
                 || app.appinfo == null || app.appinfo.icon == 0;
-    }
-
-    private void applyThemeColors(AppStateHolder holder) {
-        int iconColor = G.userColor(context);
-        int textColor = G.userColor(context);
-
-        // Apply color filter to icons using setColorFilter on ImageView, not the Drawable
-        // This preserves click functionality
-        holder.actionToggleLog.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
-        holder.actionOpenApp.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
-        holder.actionViewLogs.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
-        if (holder.actionDirectRules != null) {
-            holder.actionDirectRules.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
-        }
-
-        // Apply text colors
-        if (holder.blockedCount != null) {
-            holder.blockedCount.setTextColor(textColor);
-        }
-        if (holder.lastActivity != null) {
-            holder.lastActivity.setTextColor(textColor);
-        }
-        if (holder.lastBlockedDestination != null) {
-            holder.lastBlockedDestination.setTextColor(textColor);
-        }
-        if (holder.dataUsage != null) {
-            holder.dataUsage.setTextColor(textColor);
-        }
-    }
-
-    private void toggleLogNotification(AppStateHolder holder) {
-        try {
-            // the cached state: the database write of a previous toggle may not have finished yet
-            boolean currentlyDisabled = !G.canShow(holder.app.uid);
-
-            // Toggle: if currently disabled, enable (false); if currently enabled, disable (true)
-            boolean newDisabledState = !currentlyDisabled;
-
-            Log.d(TAG, "Toggling log notification for UID " + holder.app.uid + 
-                  ": currently disabled=" + currentlyDisabled + ", new disabled state=" + newDisabledState);
-
-            G.updateLogNotification(holder.app.uid, newDisabledState);
-            updateLogNotificationIcon(holder);
-            applyThemeColors(holder);
-        } catch (Exception e) {
-            Log.e(TAG, "Error toggling log notification", e);
-        }
-    }
-
-    private void openAppSettings(AppStateHolder holder) {
-        if (!holder.app.pkgName.startsWith("dev.afwall.special.")) {
-            Api.showInstalledAppDetails(context, holder.app.pkgName);
-        }
-    }
-
-    private void updateLogsIconVisibility(AppStateHolder holder) {
-        holder.actionViewLogs.setVisibility(uidsWithLogs.contains(holder.app.uid) ? View.VISIBLE : View.GONE);
-    }
-
-    private void openFirewallLogs(AppStateHolder holder) {
-        try {
-            Intent intent = new Intent(context, dev.ukanth.ufirewall.activity.LogDetailActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.putExtra("DATA", holder.app.uid);
-            context.startActivity(intent);
-        } catch (Exception e) {
-            Log.e(TAG, "Error opening firewall logs", e);
-        }
-    }
-
-    private void updateLogStatistics(AppStateHolder holder) {
-        try {
-            int uid = holder.app.uid;
-            
-            // Get blocked count
-            long blockedCountValue = SQLite.selectCountOf()
-                    .from(LogData.class)
-                    .where(LogData_Table.uid.eq(uid))
-                    .count();
-
-            holder.blockedCount.setText(context.getString(R.string.app_blocked_count, String.valueOf(blockedCountValue)));
-
-            // Get most recent log entry
-            LogData lastLogEntry = SQLite.select()
-                    .from(LogData.class)
-                    .where(LogData_Table.uid.eq(uid))
-                    .orderBy(LogData_Table.timestamp, false)
-                    .querySingle();
-
-            if (lastLogEntry != null) {
-                // Format last activity time
-                SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault());
-                String formattedTime = sdf.format(new Date(lastLogEntry.getTimestamp()));
-                holder.lastActivity.setText(context.getString(R.string.app_last_activity, formattedTime));
-
-                // Show last blocked destination
-                String destination = lastLogEntry.getDst();
-                if (destination != null && !destination.isEmpty()) {
-                    String hostname = lastLogEntry.getHostname();
-                    String displayDestination = hostname != null && !hostname.isEmpty() ? 
-                            hostname : destination;
-                    holder.lastBlockedDestination.setText(context.getString(R.string.app_last_blocked, displayDestination));
-                } else {
-                    holder.lastBlockedDestination.setText(R.string.app_last_blocked_none);
-                }
-            } else {
-                holder.lastActivity.setText(R.string.app_last_activity_none);
-                holder.lastBlockedDestination.setText(R.string.app_last_blocked_none);
-            }
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error updating log statistics", e);
-            holder.blockedCount.setText(R.string.app_blocked_none);
-            holder.lastActivity.setText(R.string.app_last_activity_none);
-            holder.lastBlockedDestination.setText(R.string.app_last_blocked_none);
-        }
-    }
-
-    private void updateDataUsageStats(AppStateHolder holder) {
-        // Run in background thread to avoid blocking UI
-        new Thread(() -> {
-            try {
-                DataUsageParser.DataUsageStats stats = DataUsageParser.getDataUsageForUID(holder.app.uid);
-                String dataUsageText = DataUsageParser.formatWifiMobileUsage(stats);
-                
-                // Update UI on main thread
-                if (activity != null) {
-                    activity.runOnUiThread(() -> {
-                        if (holder.dataUsage != null) {
-                            holder.dataUsage.setText(dataUsageText != null
-                                    ? context.getString(R.string.app_data_usage, dataUsageText)
-                                    : context.getString(R.string.app_data_none));
-                        }
-                    });
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error updating data usage stats", e);
-                if (activity != null) {
-                    activity.runOnUiThread(() -> {
-                        if (holder.dataUsage != null) {
-                            holder.dataUsage.setText(R.string.app_data_unavailable);
-                        }
-                    });
-                }
-            }
-        }).start();
-    }
-
-    private void openDirectRules(AppStateHolder holder) {
-        Intent intent = new Intent(context, AppRulesActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra(AppRulesActivity.EXTRA_UID, holder.app.uid);
-        intent.putExtra(AppRulesActivity.EXTRA_PACKAGE, holder.app.pkgName);
-        intent.putExtra(AppRulesActivity.EXTRA_LABEL, holder.app.toString().trim());
-        context.startActivity(intent);
-    }
-
-    private void StartAppDetailActivityIntent(View v, AppStateHolder holder, Integer id) {
-        Intent intent = new Intent(context, AppDetailActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra("package", holder.app.pkgName);
-        intent.putExtra("appid", id);
-        context.startActivity(intent);
     }
 
     private void addEventListenter(final AppStateHolder holder) {
@@ -732,18 +594,23 @@ public class AppListArrayAdapter extends ArrayAdapter<PackageInfoData> {
         private CheckBox box_vpn;
         private CheckBox box_tether;
         private CheckBox box_tor;
-        private ImageView actionDirectRules;
         private TextView text;
         private ImageView icon;
         private PackageInfoData app;
-        private LinearLayout expandedOptions;
-        private ImageView actionToggleLog;
-        private ImageView actionOpenApp;
-        private ImageView actionViewLogs;
-        private TextView blockedCount;
-        private TextView lastActivity;
-        private TextView lastBlockedDestination;
-        private TextView dataUsage;
+        private View quickView;
+        private TextView usage;
+        private View usageBar;
+        private View usageWifi;
+        private View usageMobile;
+        private TextView usageDetail;
+        private TextView blocked;
+        private BarsView blockedBars;
+        private TextView blockedDetail;
+        private TextView last;
+        private TextView actionDetails;
+        private TextView actionLog;
+        private TextView actionRules;
+        private TextView actionAlerts;
     }
 
     /**

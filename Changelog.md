@@ -6,6 +6,7 @@ AFWall+ v5.2.0
     Added: Security - "Ask again after" (1 to 5 minutes away from AFWall+); the lock is also asked after the screen turns off
     Added: Security - "Block screenshots" option; with a lock set, AFWall+ is hidden in the recent apps list (Android 13+)
     Added: Quick settings - Profile tile (shows the active profile, tap to switch)
+    Added: App list - tap an app for its data used, blocked connections of the last 7 days and the last blocked address; "Details" opens a page with its access per network, usage by period, most blocked addresses (add a rule from there) and rules
     Improved: Quick settings - "Confirm AFWall+ disable" is now a second tap on the tile instead of a dialog; the tile shows On/Off with the profile and when rules are being applied; long press opens AFWall+
     Improved: Widget and quick settings tile - with an app lock set, disabling asks only for the lock, not for a confirmation as well
     Improved: Security - the lock password is stored as a salted hash (older ones are converted at the next unlock), and repeated wrong passwords or patterns have to wait
@@ -21,6 +22,8 @@ AFWall+ v5.2.0
     Improved: Profiles - Manage profiles shows the active profile and a menu for each one; the default profile can be renamed and cloned there; deleting asks first
     Fixed: Profiles - two profiles could share the same rules (e.g. "My Work" and "MyWork", or after renaming one); names with a / crashed AFWall+
     Fixed: Profiles - after deleting the profile in use, AFWall+ kept using it without rules (#1060)
+    Fixed: App list - always showed "No data usage"; now read from Android's statistics with root
+    Fixed: App list - after sorting or filtering, the details of another app were open
     Fixed: Going back with unsaved changes left AFWall+ without a warning (Android 16)
     Fixed: Profiles - switching on the main screen dropped unsaved changes without asking
     Fixed: Quick settings tile - tapped on the lock screen, the confirmation or app lock could fail to appear after unlocking (Android 16)

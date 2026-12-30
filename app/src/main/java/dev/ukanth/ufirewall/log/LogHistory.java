@@ -9,6 +9,9 @@ import android.database.sqlite.SQLiteStatement;
 
 import android.preference.PreferenceManager;
 
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -244,6 +247,91 @@ public final class LogHistory extends SQLiteOpenHelper {
         }
         destCache.put(dst, id);
         return id;
+    }
+
+    /** What was blocked for one app, see {@link #summary}. */
+    public static final class Summary {
+        /** blocked connections per local day, the last one is today */
+        public final int[] days;
+        /** start of each of {@link #days}, in milliseconds */
+        public final long[] dayStarts;
+        public int total;
+        /** most blocked first */
+        public final List<Target> targets = new ArrayList<>();
+        /** the most recent one; null: nothing in these days */
+        public Target last;
+
+        Summary(int count) {
+            days = new int[count];
+            dayStarts = new long[count];
+        }
+    }
+
+    /** A blocked address, port and network. */
+    public static final class Target {
+        public final String address;
+        public final int port;
+        /** {@code LogHistoryBuckets.PROTO_*} */
+        public final int proto;
+        /** {@code LogHistoryBuckets.NET_*} */
+        public final int net;
+        public int count;
+        /** when it was last blocked, in milliseconds; from the history, only the hour is known */
+        public long time;
+
+        public Target(String address, int port, int proto, int net) {
+            this.address = address;
+            this.port = port;
+            this.proto = proto;
+            this.net = net;
+        }
+    }
+
+    /**
+     * The blocked connections of one app today and the {@value #HOURLY_DAYS} - 1 days before.
+     * Reads the database: not for the main thread.
+     */
+    public Summary summary(int uid) {
+        Summary result = new Summary(HOURLY_DAYS);
+        TimeZone tz = TimeZone.getDefault();
+        Calendar day = Calendar.getInstance(tz);
+        day.setTimeInMillis(LogHistoryBuckets.dayStart(System.currentTimeMillis(), tz) * 60000L);
+        for (int i = HOURLY_DAYS - 1; i >= 0; i--) {
+            result.dayStarts[i] = day.getTimeInMillis();
+            day.add(Calendar.DAY_OF_MONTH, -1);
+        }
+        Map<String, Target> targets = new HashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT h.start, d.dst, h.dpt, h.proto, h.net, h.count"
+                        + " FROM hourly h JOIN dest d ON d.id = h.dest WHERE h.start >= ? AND h.uid = ?",
+                new String[]{String.valueOf(result.dayStarts[0] / 60000L), String.valueOf(uid)})) {
+            while (c.moveToNext()) {
+                long start = c.getLong(0) * 60000L;
+                int count = c.getInt(5);
+                int i = HOURLY_DAYS - 1;
+                while (i > 0 && start < result.dayStarts[i]) {
+                    i--;
+                }
+                result.days[i] += count;
+                result.total += count;
+                String key = c.getString(1) + ' ' + c.getInt(2) + ' ' + c.getInt(3) + ' ' + c.getInt(4);
+                Target target = targets.get(key);
+                if (target == null) {
+                    target = new Target(c.getString(1), c.getInt(2), c.getInt(3), c.getInt(4));
+                    targets.put(key, target);
+                }
+                target.count += count;
+                target.time = Math.max(target.time, start);
+                if (result.last == null || target.time > result.last.time) {
+                    result.last = target;
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to read log history of uid " + uid, e);
+        }
+        result.targets.addAll(targets.values());
+        Collections.sort(result.targets, (a, b) -> a.count != b.count
+                ? Integer.compare(b.count, a.count) : Long.compare(b.time, a.time));
+        return result;
     }
 
     /** Delete all history ("Clear log", or the setting turned off). */

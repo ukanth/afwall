@@ -214,6 +214,9 @@ public class MainActivity extends AppCompatActivity implements OnClickListener, 
             pendingImportAll = savedInstanceState.getBoolean(STATE_PENDING_IMPORT_ALL);
         }
 
+        if (savedInstanceState == null) {
+            AppListArrayAdapter.collapseAll();
+        }
         initTheme();
         G.registerPrivateLink();
         checkPermissions();

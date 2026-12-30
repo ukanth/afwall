@@ -49,6 +49,10 @@ public class AppRulesActivity extends AppCompatActivity {
     public static final String EXTRA_UID = "uid";
     public static final String EXTRA_PACKAGE = "package";
     public static final String EXTRA_LABEL = "label";
+    // fill in the form for a blocked connection
+    public static final String EXTRA_DESTINATION = "destination";
+    public static final String EXTRA_PROTOCOL = "protocol";
+    public static final String EXTRA_PORT = "port";
 
     private int uid;
     private String packageName;
@@ -173,6 +177,20 @@ public class AppRulesActivity extends AppCompatActivity {
         add.setOnClickListener(v -> addRule());
         portSeparator.setOnClickListener(v -> insertPortSeparator());
         refreshRules();
+        if (savedInstanceState == null) {
+            fillIn(getIntent());
+        }
+    }
+
+    private void fillIn(Intent intent) {
+        String address = intent.getStringExtra(EXTRA_DESTINATION);
+        if (address == null) {
+            return;
+        }
+        destination.setText(address);
+        String proto = intent.getStringExtra(EXTRA_PROTOCOL);
+        protocol.setSelection("tcp".equals(proto) ? 1 : "udp".equals(proto) ? 2 : 0);
+        port.setText(intent.getStringExtra(EXTRA_PORT));
     }
 
     /** Which address family a destination limits the rule to. */
@@ -186,15 +204,19 @@ public class AppRulesActivity extends AppCompatActivity {
     }
 
     private String networkLabel(String value) {
+        return networkLabel(this, value);
+    }
+
+    static String networkLabel(Context ctx, String value) {
         switch (value) {
             case AppRuleHelper.NETWORK_WIFI:
-                return getString(R.string.direct_rules_network_wifi);
+                return ctx.getString(R.string.direct_rules_network_wifi);
             case AppRuleHelper.NETWORK_MOBILE:
-                return getString(R.string.direct_rules_network_mobile);
+                return ctx.getString(R.string.direct_rules_network_mobile);
             case AppRuleHelper.NETWORK_VPN:
-                return getString(R.string.direct_rules_network_vpn);
+                return ctx.getString(R.string.direct_rules_network_vpn);
             default:
-                return getString(R.string.direct_rules_network_all);
+                return ctx.getString(R.string.direct_rules_network_all);
         }
     }
 
@@ -303,7 +325,7 @@ public class AppRulesActivity extends AppCompatActivity {
         chip.setAllCaps(true);
         chip.setBackgroundResource(parsed.isBlock() ? R.drawable.rule_chip_block : R.drawable.rule_chip_allow);
 
-        ((TextView) row.findViewById(R.id.direct_rule_item_summary)).setText(summary(parsed));
+        ((TextView) row.findViewById(R.id.direct_rule_item_summary)).setText(summary(this, parsed));
         String networkText = networkLabel(parsed.network);
         if (AppRuleHelper.NETWORK_VPN.equals(parsed.network) && !G.enableVPN()) {
             networkText += " · " + getString(R.string.direct_rules_vpn_off);
@@ -329,13 +351,13 @@ public class AppRulesActivity extends AppCompatActivity {
     }
 
     /** "203.0.113.50 · TCP · port 443" */
-    private String summary(AppRuleHelper.ParsedRule parsed) {
+    static String summary(Context ctx, AppRuleHelper.ParsedRule parsed) {
         List<String> parts = new ArrayList<>();
-        parts.add(parsed.destination.isEmpty() ? getString(R.string.direct_rules_any_address) : parsed.destination);
+        parts.add(parsed.destination.isEmpty() ? ctx.getString(R.string.direct_rules_any_address) : parsed.destination);
         String proto = parsed.protocol.isEmpty() ? "any" : parsed.protocol;
-        parts.add("any".equals(proto) ? getString(R.string.direct_rules_any_protocol) : proto.toUpperCase(Locale.US));
+        parts.add("any".equals(proto) ? ctx.getString(R.string.direct_rules_any_protocol) : proto.toUpperCase(Locale.US));
         if (!parsed.port.isEmpty()) {
-            parts.add(getString(R.string.direct_rules_port_value, parsed.port));
+            parts.add(ctx.getString(R.string.direct_rules_port_value, parsed.port));
         }
         return TextUtils.join(" · ", parts);
     }

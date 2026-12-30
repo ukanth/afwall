@@ -1449,6 +1449,15 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         FlowManager.getDatabase(LogPreferenceDB.class).beginTransactionAsync(databaseWrapper -> preference.save(databaseWrapper)).build().execute();
     }
 
+    /** Notifications about blocked connections of one app on or off. */
+    public static void setBlockedAlerts(Context context, int uid, boolean on) {
+        updateLogNotification(uid, !on);
+        if (!on) {
+            // like the notification's "Mute" action
+            Notifications.forgetBlocked(context, uid);
+        }
+    }
+
     // uid -> log notifications muted; canShow() is called for every logged packet
     private static final java.util.concurrent.ConcurrentHashMap<Integer, Boolean> logMuteCache =
             new java.util.concurrent.ConcurrentHashMap<>();
