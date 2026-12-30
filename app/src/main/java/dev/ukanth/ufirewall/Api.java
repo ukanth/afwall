@@ -2674,13 +2674,13 @@ public final class Api {
             // Headless system apps (CaptivePortalLogin, eSIM/euicc, sync adapters, ...) are invisible
             // to PackageManager without QUERY_ALL_PACKAGES, so they were missing from the list while
             // their traffic was blocked (#1476, #1490, #1499). Find them with one root call.
-            addPackagesHiddenFromPackageManager(pkgmanager, installed, syncMap, selected_wifi, selected_3g,
+            InternetGrants grants = addPackagesHiddenFromPackageManager(pkgmanager, installed, syncMap, selected_wifi, selected_3g,
                     selected_roam, selected_vpn, selected_tether, selected_lan, selected_tor);
 
             if (G.supportDual()) {
                 addProfileOnlyPackages(pkgmanager, packagesForUser, profileMarkers, syncMap, multiUserAppsMap,
                         selected_wifi, selected_3g, selected_roam, selected_vpn,
-                        selected_tether, selected_lan, selected_tor, internetPermissionCache);
+                        selected_tether, selected_lan, selected_tor, internetPermissionCache, grants);
                 //run through multi user map
                 for (int i = 0; i < multiUserAppsMap.size(); i++) {
                     app = multiUserAppsMap.valueAt(i);
@@ -2863,8 +2863,10 @@ public final class Api {
      * listed by root "pm list packages -f -U". They can't be queried through PackageManager; their
      * label and icon are read from their APK (else they are shown by package name as system apps). Like the visible apps, the ones without INTERNET
      * are left out unless "show all apps" is enabled.
+     *
+     * @return the INTERNET grants of all packages, or null if unknown
      */
-    private static void addPackagesHiddenFromPackageManager(PackageManager pkgmanager,
+    private static InternetGrants addPackagesHiddenFromPackageManager(PackageManager pkgmanager,
                                                             List<ApplicationInfo> visible,
                                                             SparseArray<PackageInfoData> syncMap,
                                                             List<Integer> selectedWifi, List<Integer> selected3g,
@@ -2879,12 +2881,12 @@ public final class Api {
         try {
             Shell.Result result = Shell.cmd("pm list packages -f -U").exec();
             if (!result.isSuccess()) {
-                return;
+                return null;
             }
             out = result.getOut();
         } catch (Exception e) {
             Log.w(TAG, "Unable to list packages hidden from PackageManager: " + e.getMessage());
-            return;
+            return null;
         }
         // null = unknown (then nothing is filtered out)
         InternetGrants withInternet = showAllApps() ? null : packagesHoldingInternet();
@@ -2953,6 +2955,7 @@ public final class Api {
         if (added > 0) {
             Log.i(TAG, "Added " + added + " app(s) hidden from PackageManager");
         }
+        return withInternet;
     }
 
     /**
@@ -3036,7 +3039,8 @@ public final class Api {
                                                List<Integer> selectedTether,
                                                List<Integer> selectedLan,
                                                List<Integer> selectedTor,
-                                               HashMap<String, Boolean> internetPermissionCache) {
+                                               HashMap<String, Boolean> internetPermissionCache,
+                                               InternetGrants grants) {
         if (packagesForUser == null || packagesForUser.isEmpty()) {
             return;
         }
@@ -3049,7 +3053,9 @@ public final class Api {
                     || packageName == null || packageName.trim().isEmpty()) {
                 continue;
             }
-            if (!showAllApps() && !hasInternetPermission(pkgmanager, packageName, internetPermissionCache)) {
+            // one root call per package was slow with a work profile (#1513)
+            if (!showAllApps() && !(grants != null ? grants.holds(packageName, uid)
+                    : hasInternetPermission(pkgmanager, packageName, internetPermissionCache))) {
                 continue;
             }
             ApplicationInfo apinfo = getApplicationInfoForPackage(pkgmanager, packageName, uid);
