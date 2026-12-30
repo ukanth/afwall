@@ -22,29 +22,6 @@
             android:minHeight="?attr/actionBarSize" />
 
         <LinearLayout
-            android:id="@+id/profileOption"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/profileText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingLeft="10dp"
-                android:text="@string/profiles"
-                android:textStyle="bold" />
-
-            <Spinner
-                android:id="@+id/profileGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/filerOption"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"

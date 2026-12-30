@@ -131,7 +131,7 @@ public final class Notifications {
         } else {
             text = ctx.getString(R.string.active);
             if (G.enableMultiProfile()) {
-                text += " (" + ProfileHelper.displayName(ctx, G.storedProfile()) + ")";
+                text += " (" + ProfileHelper.displayName(ctx, G.activeProfile()) + ")";
             }
         }
         if (enabled && logMonitoring) {

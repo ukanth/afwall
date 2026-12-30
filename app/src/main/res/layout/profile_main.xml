@@ -18,9 +18,9 @@
     <ListView android:id="@+id/listProfileView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:divider="#212121"
+        android:divider="?android:attr/listDivider"
         android:minHeight="?android:attr/listPreferredItemHeight"
-        android:dividerHeight="2.0px"
+        android:dividerHeight="1dp"
         android:fastScrollEnabled="true"/>
 
 </LinearLayout>

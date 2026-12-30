@@ -301,8 +301,8 @@ public final class FireReceiver extends BroadcastReceiver {
             case TaskerAction.STATUS:
                 Bundle vars = new Bundle();
                 vars.putString("%afw_enabled", Boolean.toString(Api.isEnabled(app)));
-                vars.putString("%afw_profile", ProfileHelper.displayName(app, G.storedProfile()));
-                vars.putString("%afw_mode", G.pPrefs.getString(Api.PREF_MODE, Api.MODE_WHITELIST));
+                vars.putString("%afw_profile", ProfileHelper.displayName(app, G.activeProfile()));
+                vars.putString("%afw_mode", app.getSharedPreferences(G.activeProfile(), Context.MODE_PRIVATE).getString(Api.PREF_MODE, Api.MODE_WHITELIST));
                 outcome.done(null, vars);
                 return;
             default:

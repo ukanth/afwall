@@ -225,6 +225,13 @@
     <string name="profile3">Profile 3</string>
     <string name="profile_hint">ProfileName</string>
     <string name="profile_copy_current">Copy the rules of %1$s</string>
+    <string name="profile_not_applied">not applied</string>
+    <string name="profile_unsaved">\"%1$s\" has unsaved changes. Keep them before switching?</string>
+    <string name="profile_in_use">Selected</string>
+    <string name="profile_in_force">Active</string>
+    <string name="profile_name_empty">Enter a name for the profile</string>
+    <string name="profile_delete_message">Delete \"%1$s\" and its rules?</string>
+    <string name="profile_delete_in_use">This profile is in use. AFWall+ switches to \"%1$s\".</string>
     <string name="profile_duplicate">Profile exists already!</string>
 
     <!-- Interface -->

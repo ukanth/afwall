@@ -49,7 +49,7 @@ public class ToggleWidget extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.panel_widget);
         views.setImageViewResource(R.id.panel_widget_icon, enabled ? R.drawable.widget_on : R.drawable.widget_off);
         if (G.enableMultiProfile()) {
-            String profile = ProfileHelper.displayName(context, G.storedProfile());
+            String profile = ProfileHelper.displayName(context, G.activeProfile());
             views.setTextViewText(R.id.panel_widget_profile, profile);
             views.setViewVisibility(R.id.panel_widget_profile, View.VISIBLE);
             description += ", " + profile;

@@ -68,6 +68,7 @@ import dev.ukanth.ufirewall.log.LogPreferenceDB;
 import dev.ukanth.ufirewall.log.LogPreference_Table;
 import dev.ukanth.ufirewall.preferences.DefaultConnectionPref;
 import dev.ukanth.ufirewall.profiles.ProfileHelper;
+import dev.ukanth.ufirewall.profiles.ProfileNames;
 import dev.ukanth.ufirewall.preferences.DefaultConnectionPrefDB;
 import dev.ukanth.ufirewall.widget.ToggleWidget;
 
@@ -131,7 +132,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     private static final String TOAST_POS = "toast_pos";
     //private static final String LOG_DMESG = "logDmesg";
     private static final String SORT_BY = "sort";
-    private static final String LAST_STORED_PROFILE = "storedProfile";
+    public static final String LAST_STORED_PROFILE = "storedProfile";
     private static final String STARTUP_DELAY = "addStartupDelay";
     private static final String STARTUP_DELAY_LEGACY = "addDelayStart";
     private static final String SYSTEM_APP_COLOR = "sysColor";
@@ -186,6 +187,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
      * FIXME
      **/
     private static final String AFWALL_STATUS = "AFWallStatus";
+    public static final String APPLIED_PROFILE = "appliedProfile"; // in AFWallStatus: not backed up
     //private static final String BLOCKED_NOTIFICATION = "block_filter_app";
     /* Profiles */
     //private static final String PROFILES = "profiles_json";
@@ -979,6 +981,36 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         return gPrefs.getLong(MULTI_USER_ID, 0);
     }
 
+    /**
+     * @return identifier of the profile whose rules were loaded last, or null if unknown. Differs
+     * from {@link #storedProfile()} after switching without applying.
+     */
+    public static String appliedProfile() {
+        return sPrefs.getString(APPLIED_PROFILE, null);
+    }
+
+    public static void appliedProfile(String identifier) {
+        if (!java.util.Objects.equals(identifier, appliedProfile())) {
+            sPrefs.edit().putString(APPLIED_PROFILE, identifier).commit();
+            ToggleWidget.refresh(ctx);
+        }
+    }
+
+    /**
+     * @return true if another profile is selected than the one whose rules are in force
+     */
+    public static boolean isProfileNotApplied() {
+        String applied = appliedProfile();
+        return enableMultiProfile() && applied != null && !applied.equals(storedProfile()) && Api.isEnabled(ctx);
+    }
+
+    /**
+     * @return the profile in force: the applied one while the firewall is on, else the selected one
+     */
+    public static String activeProfile() {
+        return isProfileNotApplied() ? appliedProfile() : storedProfile();
+    }
+
     public static boolean applyOnSwitchProfiles() {
         return gPrefs.getBoolean(PROFILE_SWITCH, false);
     }
@@ -1355,6 +1387,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         ctx = this.getApplicationContext();
         reloadPrefs();
         ProfileHelper.migrateProfiles(ctx);
+        ProfileHelper.repairProfiles(ctx);
 
         //registerNetworkObserver();
     }
@@ -1368,6 +1401,10 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         //int profileCount = getProfileCount();
         if (enableMultiProfile()) {
             profileName = storedProfile();
+        }
+        if (!ProfileNames.isUsable(profileName)) {
+            // made by an older version; ProfileHelper.repairProfiles() gives it a new one
+            profileName = Api.DEFAULT_PREFS_NAME;
         }
 
         Log.i(Api.TAG, "Selected Profile: " + profileName);

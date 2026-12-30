@@ -29,7 +29,7 @@ public class ProfileTileService extends BaseTileService {
         }
         boolean profiles = G.enableMultiProfile();
         // the compact quick settings row only shows the label
-        tile.setLabel(profiles ? ProfileHelper.displayName(this, G.storedProfile())
+        tile.setLabel(profiles ? ProfileHelper.displayName(this, G.activeProfile())
                 : getString(R.string.tile_profile_label));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.setSubtitle(getString(profiles ? R.string.tile_profile_label : R.string.off));

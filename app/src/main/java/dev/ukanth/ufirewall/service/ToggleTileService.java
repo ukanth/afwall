@@ -93,7 +93,7 @@ public class ToggleTileService extends BaseTileService {
             return getString(R.string.off);
         }
         String on = getString(R.string.tile_on);
-        return G.enableMultiProfile() ? on + " · " + ProfileHelper.displayName(this, G.storedProfile()) : on;
+        return G.enableMultiProfile() ? on + " · " + ProfileHelper.displayName(this, G.activeProfile()) : on;
     }
 
     @Override

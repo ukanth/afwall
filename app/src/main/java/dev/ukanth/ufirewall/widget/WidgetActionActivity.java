@@ -149,12 +149,12 @@ public class WidgetActionActivity extends Activity {
                 group.addView(button, new RadioGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT));
                 String identifier = ids.get(i);
-                if (identifier.equals(G.storedProfile())) {
+                if (identifier.equals(G.activeProfile())) {
                     group.check(button.getId());
                 }
                 button.setOnClickListener(v -> {
                     dialog.dismiss();
-                    if (identifier.equals(G.storedProfile())) {
+                    if (identifier.equals(G.activeProfile())) {
                         finish();
                     } else {
                         switchProfile(identifier);
@@ -206,7 +206,7 @@ public class WidgetActionActivity extends Activity {
         final List<String> ids = new ArrayList<>();
         listProfiles(names, ids);
         // mark the active profile
-        int current = ids.indexOf(G.storedProfile());
+        int current = ids.indexOf(G.activeProfile());
         if (current >= 0) {
             names.set(current, names.get(current) + " ✓");
         }

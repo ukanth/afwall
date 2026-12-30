@@ -128,6 +128,7 @@ import dev.ukanth.ufirewall.log.LogData_Table;
 import dev.ukanth.ufirewall.log.LogHistory;
 import dev.ukanth.ufirewall.profiles.ProfileData;
 import dev.ukanth.ufirewall.profiles.ProfileHelper;
+import dev.ukanth.ufirewall.profiles.ProfileNames;
 import dev.ukanth.ufirewall.service.FirewallService;
 import dev.ukanth.ufirewall.service.RootCommand;
 import dev.ukanth.ufirewall.service.RootShellService;
@@ -944,8 +945,9 @@ public final class Api {
     /**
      * The startup script lines into {@code chains}, for a pass that has just flushed them.
      */
-    private static void addCustomScriptForChains(List<String> cmds, boolean ipv6, String chainName, Set<String> chains) {
-        for (CustomScript.Command c : CustomScript.parse(G.pPrefs.getString(PREF_CUSTOMSCRIPT, ""), chainName).commands) {
+    private static void addCustomScriptForChains(SharedPreferences profile, List<String> cmds, boolean ipv6,
+                                                 String chainName, Set<String> chains) {
+        for (CustomScript.Command c : CustomScript.parse(profile.getString(PREF_CUSTOMSCRIPT, ""), chainName).commands) {
             if (c.appliesTo(ipv6, G.enableIPv6()) && isInFlushedChain(c, ipv6, chains)) {
                 addCustomScriptCommand(cmds, c, ipv6, chainName);
             }
@@ -958,14 +960,15 @@ public final class Api {
      */
     private static void addCustomScriptShutdown(List<String> cmds, boolean ipv6, String chainName) {
         Set<String> flushed = afwallChains(chainName, staticChains, dynChains);
-        List<CustomScript.Command> startup = CustomScript.parse(G.pPrefs.getString(PREF_CUSTOMSCRIPT, ""), chainName).commands;
+        SharedPreferences profile = appliedProfilePrefs();
+        List<CustomScript.Command> startup = CustomScript.parse(profile.getString(PREF_CUSTOMSCRIPT, ""), chainName).commands;
         for (int i = startup.size() - 1; i >= 0; i--) {
             CustomScript.Command c = startup.get(i);
             if (c.addsRule() && c.appliesTo(ipv6, G.enableIPv6()) && !isInFlushedChain(c, ipv6, flushed)) {
                 cmds.add(LITERAL_NOCHK + CustomScript.toShell(getBinaryPath(G.ctx, c.usesIp6tables(ipv6)), c.deleteArgs()));
             }
         }
-        for (CustomScript.Command c : CustomScript.parse(G.pPrefs.getString(PREF_CUSTOMSCRIPT2, ""), chainName).commands) {
+        for (CustomScript.Command c : CustomScript.parse(profile.getString(PREF_CUSTOMSCRIPT2, ""), chainName).commands) {
             if (c.appliesTo(ipv6, G.enableIPv6())) {
                 addCustomScriptCommand(cmds, c, ipv6, chainName);
             }
@@ -1096,20 +1099,21 @@ public final class Api {
      * @param cmds command list
      */
     private static void addInterfaceRouting(Context ctx, List<String> cmds, boolean ipv6, String chainName) {
-        addInterfaceRouting(ctx, cmds, ipv6, chainName, null);
+        addInterfaceRouting(ctx, G.pPrefs, cmds, ipv6, chainName, null);
     }
 
-    private static void addInterfaceRouting(Context ctx, List<String> cmds, boolean ipv6, String chainName,
+    private static void addInterfaceRouting(Context ctx, SharedPreferences profile, List<String> cmds,
+                                            boolean ipv6, String chainName,
                                             List<Integer> lanList) {
         try {
             //force only for v4
             final InterfaceDetails cfg = InterfaceTracker.getCurrentCfg(ctx, !ipv6);
-            final boolean whitelist = G.pPrefs.getString(PREF_MODE, MODE_WHITELIST).equals(MODE_WHITELIST);
+            final boolean whitelist = profile.getString(PREF_MODE, MODE_WHITELIST).equals(MODE_WHITELIST);
             for (String s : dynChains) {
                 cmds.add("-F " + chainName + s);
             }
             // startup script lines into these chains go first, as in a full apply
-            addCustomScriptForChains(cmds, ipv6, chainName, afwallChains(chainName, dynChains));
+            addCustomScriptForChains(profile, cmds, ipv6, chainName, afwallChains(chainName, dynChains));
 
             if (whitelist) {
                 // always allow the DHCP client full wifi access
@@ -1151,7 +1155,7 @@ public final class Api {
                 // rebuilds staticChains separately).
                 if (lanList != null) {
                     cmds.add("#NOCHK# -F " + chainName + "-wifi-lan");
-                    addCustomScriptForChains(cmds, ipv6, chainName,
+                    addCustomScriptForChains(profile, cmds, ipv6, chainName,
                             Collections.singleton(chainName + "-wifi-lan"));
                     addRulesForUidlist(cmds, lanList, chainName + "-wifi-lan", whitelist);
                 }
@@ -1198,6 +1202,13 @@ public final class Api {
     }
 
 
+    /** @return preferences of the profile whose rules are loaded (the selected one if unknown) */
+    private static SharedPreferences appliedProfilePrefs() {
+        String applied = G.appliedProfile();
+        return applied == null || applied.equals(PREFS_NAME) ? G.pPrefs
+                : G.getContext().getSharedPreferences(applied, Context.MODE_PRIVATE);
+    }
+
     private static void applyShortRules(Context ctx, List<String> cmds, boolean ipv6) {
         Log.i(TAG, "Setting OUTPUT chain to DROP");
         cmds.add("-P OUTPUT DROP");
@@ -1206,8 +1217,10 @@ public final class Api {
         String chainName = getThreadSafeChainName();
         // Pass the current LAN UID list so fastApply also rebuilds the -wifi-lan chain,
         // keeping LAN access self-healing across network-change routing refreshes.
-        List<Integer> lanList = getDataSet().lanList;
-        addInterfaceRouting(ctx, cmds, ipv6, chainName, lanList);
+        // From the profile whose rules are loaded: another one may be selected but not applied.
+        SharedPreferences profile = appliedProfilePrefs();
+        List<Integer> lanList = getListFromPref(profile.getString(PREF_LAN_PKG_UIDS, ""));
+        addInterfaceRouting(ctx, profile, cmds, ipv6, chainName, lanList);
         Log.i(TAG, "Setting OUTPUT chain to ACCEPT");
         cmds.add("-P OUTPUT ACCEPT");
     }
@@ -1600,7 +1613,8 @@ public final class Api {
 
     // Wrap the caller-supplied callback so that globalStatus and the up-to-date flag are only
     // reset once the entire (IPv4 + IPv6) command sequence has actually finished.
-    private static RootCommand wrapApplyCompletionCallback(Context ctx, RootCommand callback) {
+    // profile: the profile whose rules are applied, or null if only the routing is refreshed.
+    private static RootCommand wrapApplyCompletionCallback(Context ctx, RootCommand callback, String profile) {
         final Context appCtx = ctx != null ? ctx.getApplicationContext() : G.getContext();
         // the rules are built right after this from the current network config
         final long networkSeqAtBuild = networkChangeSeq.get();
@@ -1611,6 +1625,9 @@ public final class Api {
             public void cbFunc(RootCommand state) {
                 // before the callbacks: they may post the error notification, which shows the details
                 Notifications.recordApplyResult(state);
+                if (profile != null && state.exitCode == 0) {
+                    G.appliedProfile(profile);
+                }
                 try {
                     if (originalCallback != null) {
                         originalCallback.cbFunc(state);
@@ -1857,7 +1874,7 @@ public final class Api {
         // status notification: "applying rules"
         Notifications.onApplyStarted(ctx);
 
-        final RootCommand completionCallback = wrapApplyCompletionCallback(ctx, callback);
+        final RootCommand completionCallback = wrapApplyCompletionCallback(ctx, callback, PREFS_NAME);
         try {
             Log.i(TAG, "Starting full firewall rules apply");
             RuleDataSet dataSet = getDataSet();
@@ -1953,7 +1970,7 @@ public final class Api {
             return true;
         }
 
-        final RootCommand completionCallback = wrapApplyCompletionCallback(ctx, callback);
+        final RootCommand completionCallback = wrapApplyCompletionCallback(ctx, callback, null);
         try {
             Log.i(TAG, "Using fastApply");
             List<String> out = new ArrayList<String>();
@@ -4283,6 +4300,10 @@ public final class Api {
         Iterator<String> keys = profileObject.keys();
         while (keys.hasNext()) {
             String identifier = keys.next();
+            if (!ProfileNames.isUsable(identifier)) {
+                Log.w(TAG, "Skipping profile with an invalid identifier on import");
+                continue;
+            }
             if (!DEFAULT_PREFS_NAME.equals(identifier)) {
                 ProfileHelper.ensureProfile(ctx, identifier);
             }

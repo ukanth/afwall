@@ -37,6 +37,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -45,11 +46,16 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.TextUtils.TruncateAt;
 import android.text.TextWatcher;
+import android.text.style.RelativeSizeSpan;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -58,7 +64,6 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
@@ -66,10 +71,10 @@ import android.widget.ImageView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -93,7 +98,6 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -103,6 +107,7 @@ import dev.ukanth.ufirewall.activity.CustomScriptActivity;
 import dev.ukanth.ufirewall.activity.HelpActivity;
 import dev.ukanth.ufirewall.activity.LogActivity;
 import dev.ukanth.ufirewall.activity.OldLogActivity;
+import dev.ukanth.ufirewall.activity.ProfileActivity;
 import dev.ukanth.ufirewall.activity.RulesActivity;
 import dev.ukanth.ufirewall.log.Log;
 import dev.ukanth.ufirewall.preferences.PreferencesActivity;
@@ -115,13 +120,14 @@ import dev.ukanth.ufirewall.util.AppListArrayAdapter;
 import dev.ukanth.ufirewall.util.BackupStorage;
 import dev.ukanth.ufirewall.util.AppLanguage;
 import dev.ukanth.ufirewall.util.G;
+import dev.ukanth.ufirewall.util.Notifications;
 import dev.ukanth.ufirewall.util.PackageComparator;
 import dev.ukanth.ufirewall.util.ThemeHelper;
 import haibison.android.lockpattern.utils.AlpSettings;
 import kotlin.Suppress;
 
 
-public class MainActivity extends AppCompatActivity implements AdapterView.OnItemSelectedListener, OnClickListener, SwipeRefreshLayout.OnRefreshListener,
+public class MainActivity extends AppCompatActivity implements OnClickListener, SwipeRefreshLayout.OnRefreshListener,
         RadioGroup.OnCheckedChangeListener {
 
     private static final int SHOW_ABOUT_RESULT = 1200;
@@ -150,13 +156,20 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     private Menu mainMenu;
     private ListView listview = null;
     private MaterialDialog plsWait;
-    private ArrayAdapter<String> spinnerAdapter = null;
     private SwipeRefreshLayout mSwipeLayout;
     private int index;
     private int top;
-    private List<String> mlocalList = new ArrayList<>(new LinkedHashSet<String>());
-    private int initDone = 0;
-    private Spinner mSpinner;
+    // identifier of the profile the app list shows
+    private String shownProfile;
+    // runs once the rules have been applied; dropped if that fails
+    private Runnable afterApply;
+    // also tells about switches made while this screen is visible (tile, widget, Tasker)
+    private final SharedPreferences.OnSharedPreferenceChangeListener profileListener = (prefs, key) -> {
+        if (G.LAST_STORED_PROFILE.equals(key) || G.APPLIED_PROFILE.equals(key)) {
+            // later: the new profile's preferences are opened right after this
+            new Handler(Looper.getMainLooper()).post(this::onProfileChanged);
+        }
+    };
     private TextWatcher filterTextWatcher;
     private MaterialDialog runProgress;
 
@@ -226,6 +239,18 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         Toolbar toolbar = findViewById(R.id.main_toolbar);
 
         setSupportActionBar(toolbar);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isDirty()) {
+                    askUnsavedBeforeLeaving();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
 
 
         this.findViewById(R.id.img_wifi).setOnClickListener(this);
@@ -244,7 +269,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         final Context appContext = getApplicationContext();
         AsyncTask.execute(() -> Api.assertBinaries(appContext, true));
 
-        initDone = 0;
         mSwipeLayout = findViewById(R.id.swipe_container);
         mSwipeLayout.setOnRefreshListener(this);
 
@@ -472,12 +496,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-    }
-
-
     /*private void migrateNotification() {
         try {
             if (!G.isNotificationMigrated()) {
@@ -649,6 +667,8 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
 
     @Override
     protected void onStop() {
+        G.gPrefs.unregisterOnSharedPreferenceChangeListener(profileListener);
+        G.sPrefs.unregisterOnSharedPreferenceChangeListener(profileListener);
         super.onStop();
     }
 
@@ -744,7 +764,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
             this.listview = this.findViewById(R.id.listview);
         }
 
-        //verifyMultiProfile();
         refreshHeader();
         updateIconStatus();
 
@@ -762,11 +781,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
             this.findViewById(R.id.filerOption).setVisibility(View.GONE);
         }
 
-        if (G.enableMultiProfile()) {
-            this.findViewById(R.id.profileOption).setVisibility(View.VISIBLE);
-        } else {
-            this.findViewById(R.id.profileOption).setVisibility(View.GONE);
-        }
         if (G.enableRoam()) {
             addColumns(R.id.img_roam);
         } else {
@@ -803,9 +817,11 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
         updateRadioFilter();
 
-        if (G.enableMultiProfile()) {
-            setupMultiProfile();
+        if (shownProfile != null && !shownProfile.equals(Api.PREFS_NAME)) {
+            // switched or deleted meanwhile: the unsaved changes were for the other profile
+            setDirty(false);
         }
+        shownProfile = Api.PREFS_NAME;
 
         // Use async loading to avoid blocking the main thread
         // If the app list is already cached, filterApps will use the cache (fast path)
@@ -824,11 +840,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         NotificationManager mNotificationManager = (NotificationManager) this.getSystemService(Context.NOTIFICATION_SERVICE);
         mNotificationManager.cancel(100);
     }
-
-    /**
-     * This will be used to migrate the profiles to a better one ( get ridoff of default profile )
-     */
-
 
     @Override
     public void onCheckedChanged(RadioGroup group, int checkedId) {
@@ -850,8 +861,9 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     @Override
     public void onStart() {
         super.onStart();
-        initDone = 0;
         reloadPreferences();
+        G.gPrefs.registerOnSharedPreferenceChangeListener(profileListener);
+        G.sPrefs.registerOnSharedPreferenceChangeListener(profileListener);
     }
 
     private void addColumns(int id) {
@@ -866,38 +878,141 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         view.setOnClickListener(this);
     }
 
-    private void setupMultiProfile() {
-        reloadProfileList(true);
-        mSpinner = findViewById(R.id.profileGroup);
-        spinnerAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
-                mlocalList);
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        mSpinner.setAdapter(spinnerAdapter);
-        mSpinner.setOnItemSelectedListener(this);
-        String currentProfile = G.storedProfile();
-        if (currentProfile != null) {
-            if (!currentProfile.equals(Api.DEFAULT_PREFS_NAME)) {
-                ProfileData data = ProfileHelper.getProfileByIdentifier(currentProfile);
-                if (data != null) {
-                    mSpinner.setSelection(spinnerAdapter.getPosition(data.getName()), false);
-                }
-            } else {
-                mSpinner.setSelection(0, false);
-            }
+    // ---- profiles ----
+
+    /**
+     * The profile icon in the toolbar, with a dot while the selected profile isn't applied. Its
+     * title (shown on a long press, read by TalkBack) has the profile's name.
+     */
+    private void showProfile() {
+        MenuItem item = mainMenu != null ? mainMenu.findItem(R.id.menu_profile) : null;
+        if (item == null) {
+            return; // the menu isn't there yet; it calls this when it is
+        }
+        boolean profiles = G.enableMultiProfile();
+        item.setVisible(profiles);
+        if (!profiles) {
+            return;
+        }
+        String title = getString(R.string.notif_action_profile) + ": "
+                + ProfileHelper.displayName(this, G.storedProfile());
+        boolean notApplied = G.isProfileNotApplied();
+        if (notApplied) {
+            title += " · " + getString(R.string.profile_not_applied);
+        }
+        item.setTitle(title);
+        item.setIcon(notApplied ? R.drawable.ic_menu_profile_not_applied : R.drawable.ic_menu_profile);
+    }
+
+    private void onProfileChanged() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        G.reloadPrefs();
+        if (!Api.PREFS_NAME.equals(shownProfile)) {
+            // switched from outside this screen
+            shownProfile = Api.PREFS_NAME;
+            setDirty(false);
+            Api.applications = null;
+            showOrLoadApplications();
+        }
+        refreshHeader();
+    }
+
+    private void pickProfile() {
+        if (!G.enableMultiProfile()) {
+            return;
+        }
+        final List<String> ids = new ArrayList<>();
+        List<CharSequence> items = new ArrayList<>();
+        for (ProfileData profile : ProfileHelper.getAll(this)) {
+            ids.add(profile.getIdentifier());
+            SpannableStringBuilder item = new SpannableStringBuilder(profile.getName()).append('\n');
+            int start = item.length();
+            item.append(ProfileHelper.summary(this, profile.getIdentifier()));
+            item.setSpan(new RelativeSizeSpan(0.8f), start, item.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            items.add(item);
+        }
+        new MaterialDialog.Builder(this)
+                .title(R.string.notif_action_profile)
+                // as an array: a list would lose the text sizes
+                .items(items.toArray(new CharSequence[0]))
+                .itemsCallbackSingleChoice(ids.indexOf(G.storedProfile()), (dialog, view, which, text) -> {
+                    dialog.dismiss();
+                    requestProfile(ids.get(which));
+                    return true;
+                })
+                .alwaysCallSingleChoiceCallback()
+                .positiveText(R.string.profile_add)
+                .onPositive((dialog, which) -> startActivity(new Intent(this, ProfileActivity.class)
+                        .putExtra(ProfileActivity.EXTRA_ADD, true)))
+                .neutralText(R.string.manage_profiles)
+                .onNeutral((dialog, which) -> startActivity(new Intent(this, ProfileActivity.class)))
+                .show();
+    }
+
+    /**
+     * Switch to a profile, asking first what to do with unsaved changes.
+     */
+    private void requestProfile(String identifier) {
+        if (identifier.equals(G.storedProfile())) {
+            return;
+        }
+        if (!isDirty()) {
+            switchProfile(identifier);
+            return;
+        }
+        // a profile that isn't in force can be saved without applying it
+        final boolean saveOnly = !Api.isEnabled(this) || G.isProfileNotApplied() || G.applyOnSwitchProfiles();
+        new MaterialDialog.Builder(this)
+                .title(R.string.unsaved_changes)
+                .content(getString(R.string.profile_unsaved, ProfileHelper.displayName(this, G.storedProfile())))
+                .positiveText(saveOnly ? R.string.saverules : R.string.apply)
+                .negativeText(R.string.discard)
+                .neutralText(R.string.Cancel)
+                .onPositive((dialog, which) -> {
+                    if (saveOnly) {
+                        saveRules();
+                        switchProfile(identifier);
+                    } else {
+                        afterApply = () -> switchProfile(identifier);
+                        applyRules();
+                    }
+                })
+                .onNegative((dialog, which) -> switchProfile(identifier))
+                .show();
+    }
+
+    private void switchProfile(String identifier) {
+        boolean enabled = Api.isEnabled(this);
+        if (enabled && G.appliedProfile() == null) {
+            // not recorded yet (first start after an update)
+            G.appliedProfile(G.storedProfile());
+        }
+        setDirty(false);
+        shownProfile = identifier;
+        G.setProfile(true, identifier);
+        refreshHeader();
+        showOrLoadApplications();
+        if (enabled && G.applyOnSwitchProfiles()) {
+            loadRules();
+        } else {
+            Notifications.refreshStatus(getApplicationContext());
         }
     }
 
-    private void reloadProfileList(boolean reset) {
-        if (reset) {
-            mlocalList = new ArrayList<>(new LinkedHashSet<String>());
+    /**
+     * Save the app list without applying it.
+     */
+    private void saveRules() {
+        boolean upToDate = Api.getRulesUpToDate();
+        boolean loaded = !G.isProfileNotApplied();
+        Api.generateRules(getApplicationContext(), Api.getApps(getApplicationContext(), null), true);
+        if (!loaded) {
+            // the rules in force are those of another profile, which didn't change
+            Api.setRulesUpToDate(upToDate);
         }
-
-        mlocalList.add(G.gPrefs.getString("default", getString(R.string.defaultProfile)));
-
-        List<ProfileData> profilesList = ProfileHelper.getProfiles();
-        for (ProfileData data : profilesList) {
-            mlocalList.add(data.getName());
-        }
+        setDirty(false);
     }
 
     @Override
@@ -962,6 +1077,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
         //int resid = (mode.equals(Api.MODE_WHITELIST) ? R.string.mode_whitelist: R.string.mode_blacklist);
         //labelmode.setText(res.getString(R.string.mode_header, res.getString(resid)));
+        showProfile();
     }
 
     /**
@@ -973,35 +1089,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         if (plsWait == null && (getAppList.getStatus() == AsyncTask.Status.PENDING || getAppList.getStatus() == AsyncTask.Status.FINISHED)) {
             getAppList.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
         }
-    }
-
-    @Override
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        initDone = initDone + 1;
-        if (initDone > 1) {
-            Spinner spinner = findViewById(R.id.profileGroup);
-            String profileName = spinner.getSelectedItem().toString();
-            if (position == 0) {
-                G.setProfile(true, Api.DEFAULT_PREFS_NAME);
-            } else if (profileName != null) {
-                ProfileData data = ProfileHelper.getProfileByName(profileName);
-                if (data != null) {
-                    G.setProfile(true, data.getIdentifier());
-                }
-            }
-            setDirty(true);
-            G.reloadProfile();
-            refreshHeader();
-            showOrLoadApplications();
-            if (G.applyOnSwitchProfiles()) {
-                applyOrSaveRules();
-            }
-        }
-    }
-
-    @Override
-    public void onNothingSelected(AdapterView<?> parent) {
-
     }
 
     /**
@@ -1122,6 +1209,7 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
                     menu.findItem(R.id.menu_apply).setTitle(R.string.saverules);
                     getSupportActionBar().setIcon(R.drawable.notification_error);
                 }
+                showProfile();
             }
         });
     }
@@ -1158,7 +1246,10 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     public boolean onOptionsItemSelected(MenuItem item) {
         super.onOptionsItemSelected(item);
         int selectedItem = item.getItemId();
-        if (selectedItem == R.id.menu_toggle) {
+        if (selectedItem == R.id.menu_profile) {
+            pickProfile();
+            return true;
+        } else if (selectedItem == R.id.menu_toggle) {
             disableOrEnable();
             return true;
         } else if (selectedItem == R.id.allowmode) {
@@ -1595,6 +1686,11 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
      * Apply or save iptables rules, showing a visual indication
      */
     private void applyOrSaveRules() {
+        afterApply = null;
+        applyRules();
+    }
+
+    private void applyRules() {
         final boolean enabled = Api.isEnabled(this);
         final Context ctx = getApplicationContext();
 
@@ -1608,6 +1704,13 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
         //Api.showNotification(Api.isEnabled(getApplicationContext()), getApplicationContext());
         Api.updateNotification(Api.isEnabled(getApplicationContext()), getApplicationContext());
+        loadRules();
+    }
+
+    /**
+     * Apply the saved rules, showing the progress.
+     */
+    private void loadRules() {
         runApply = new RunApply(MainActivity.this);
         runApply.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
     }
@@ -1902,40 +2005,33 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
                         return true;
                     }
                     break;
-                case KeyEvent.KEYCODE_BACK:
-                    if (isDirty()) {
-                        new MaterialDialog.Builder(this)
-                                .title(R.string.confirmation)
-                                .cancelable(false)
-                                .content(R.string.unsaved_changes_message)
-                                .positiveText(R.string.apply)
-                                .negativeText(R.string.discard)
-                                .onPositive((dialog, which) -> {
-                                    applyOrSaveRules();
-                                    dialog.dismiss();
-                                })
-                                .onNegative((dialog, which) -> {
-                                    setDirty(false);
-                                    Api.applications = null;
-                                    finish();
-                                    //System.exit(0);
-                                    //force reload rules.
-                                    MainActivity.super.onKeyDown(keyCode, event);
-                                    dialog.dismiss();
-                                })
-                                .show();
-                        return true;
-
-                    } else {
-                        setDirty(false);
-                        //finish();
-                        //System.exit(0);
-                    }
-
-
             }
         }
         return super.onKeyUp(keyCode, event);
+    }
+
+    /**
+     * Back with unsaved changes; tapping outside the dialog stays here.
+     */
+    private void askUnsavedBeforeLeaving() {
+        MaterialDialog.Builder builder = new MaterialDialog.Builder(this)
+                .title(R.string.unsaved_changes)
+                .content(R.string.unsaved_changes_message)
+                .positiveText(Api.isEnabled(this) ? R.string.apply : R.string.saverules)
+                .negativeText(R.string.discard)
+                .onPositive((dialog, which) -> applyOrSaveRules())
+                .onNegative((dialog, which) -> {
+                    setDirty(false);
+                    Api.applications = null;
+                    finish();
+                });
+        if (G.isProfileNotApplied()) {
+            builder.neutralText(R.string.saverules).onNeutral((dialog, which) -> {
+                saveRules();
+                finish();
+            });
+        }
+        builder.show();
     }
 
     /**
@@ -2547,6 +2643,11 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
                                         }
                                     }
                                     refreshHeader();
+                                    Runnable next = afterApply;
+                                    afterApply = null;
+                                    if (next != null && state.exitCode == 0) {
+                                        next.run();
+                                    }
                                 });
                             }
                         });
