@@ -62,7 +62,11 @@ public class PackageBroadcast extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, final Intent intent) {
 
-        Uri inputUri = Uri.parse(intent.getDataString());
+        Uri inputUri = intent.getData();
+        if (inputUri == null) {
+            Log.w(TAG, "Package event without a package, ignoring");
+            return;
+        }
 
         String eventKey = intent.getAction() + ":" + inputUri.getSchemeSpecificPart() + ":" + intent.getIntExtra(Intent.EXTRA_UID, -1);
         synchronized (PackageBroadcast.class) {
@@ -75,7 +79,7 @@ public class PackageBroadcast extends BroadcastReceiver {
             lastEventTime = now;
         }
 
-        if (!inputUri.getScheme().equals("package")) {
+        if (!"package".equals(inputUri.getScheme())) {
             Log.d(TAG, "Intent scheme was not 'package'");
             return;
         }

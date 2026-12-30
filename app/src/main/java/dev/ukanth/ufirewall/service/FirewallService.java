@@ -217,7 +217,7 @@ public class FirewallService extends Service {
         packageReceiver = new PackageBroadcast();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(packageReceiver, intentFilter, RECEIVER_EXPORTED);
+            registerReceiver(packageReceiver, intentFilter, RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, intentFilter);
         }
@@ -227,7 +227,7 @@ public class FirewallService extends Service {
         intentFilter.addDataScheme("package");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(packageReceiver, intentFilter,RECEIVER_EXPORTED);
+            registerReceiver(packageReceiver, intentFilter, RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, intentFilter);
         }

@@ -207,7 +207,7 @@
         </receiver>
         <receiver
             android:name=".broadcast.PackageBroadcast"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_ADDED" />
                 <action android:name="android.intent.action.PACKAGE_REMOVED" />

@@ -394,7 +394,7 @@ public class MainActivity extends AppCompatActivity implements OnClickListener, 
             }
         };
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(uiRefreshReceiver, filter, RECEIVER_EXPORTED);
+            registerReceiver(uiRefreshReceiver, filter, RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(uiRefreshReceiver, filter);
         }
@@ -412,7 +412,7 @@ public class MainActivity extends AppCompatActivity implements OnClickListener, 
             }
         };
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(themeRefreshReceiver, filter, RECEIVER_EXPORTED);
+            registerReceiver(themeRefreshReceiver, filter, RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(themeRefreshReceiver, filter);
         }
@@ -524,11 +524,15 @@ public class MainActivity extends AppCompatActivity implements OnClickListener, 
         toastReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                Api.toast(getApplicationContext(), intent.getExtras().get("MSG") != null ? intent.getExtras().get("MSG").toString() : "", Toast.LENGTH_SHORT);
+                // before Android 13 other apps can send this too, with or without a message
+                String msg = intent.getStringExtra("MSG");
+                if (msg != null) {
+                    Api.toast(getApplicationContext(), msg, Toast.LENGTH_SHORT);
+                }
             }
         };
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(toastReceiver, filter, RECEIVER_EXPORTED);
+            registerReceiver(toastReceiver, filter, RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(toastReceiver, filter);
         }
@@ -2576,7 +2580,7 @@ public class MainActivity extends AppCompatActivity implements OnClickListener, 
                 //do nothing
             } else {
                 if (plsWait != null) {
-                    plsWait.incrementProgress(progress[0]);
+                    plsWait.setProgress(progress[0]); // apps read so far, not a step
                 }
             }
         }
