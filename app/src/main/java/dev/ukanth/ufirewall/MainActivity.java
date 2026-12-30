@@ -27,12 +27,9 @@ package dev.ukanth.ufirewall;
 import static dev.ukanth.ufirewall.util.G.TAG;
 import static dev.ukanth.ufirewall.util.G.ctx;
 import static dev.ukanth.ufirewall.util.G.isDonate;
-import static dev.ukanth.ufirewall.util.SecurityUtil.LOCK_VERIFICATION;
-import static dev.ukanth.ufirewall.util.SecurityUtil.REQ_ENTER_PATTERN;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -119,7 +116,6 @@ import dev.ukanth.ufirewall.util.BackupStorage;
 import dev.ukanth.ufirewall.util.AppLanguage;
 import dev.ukanth.ufirewall.util.G;
 import dev.ukanth.ufirewall.util.PackageComparator;
-import dev.ukanth.ufirewall.util.SecurityUtil;
 import dev.ukanth.ufirewall.util.ThemeHelper;
 import haibison.android.lockpattern.utils.AlpSettings;
 import kotlin.Suppress;
@@ -258,7 +254,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         } else {
             //might not have rootshell
             startRootShell();
-            new SecurityUtil(MainActivity.this).passCheck();
             registerNetworkObserver();
             // FirewallService is started in onResume()
         }
@@ -905,27 +900,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
         }
     }
 
-    public void deviceCheck() {
-        if (Build.VERSION.SDK_INT >= 21) {
-            if ((G.isDoKey(getApplicationContext()) || isDonate())) {
-                KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-                if (keyguardManager.isKeyguardSecure()) {
-                    Intent createConfirmDeviceCredentialIntent = keyguardManager.createConfirmDeviceCredentialIntent(null, null);
-                    if (createConfirmDeviceCredentialIntent != null) {
-                        try {
-                            startActivityForResult(createConfirmDeviceCredentialIntent, LOCK_VERIFICATION);
-                        } catch (ActivityNotFoundException e) {
-                        }
-                    }
-                } else {
-                    Toast.makeText(this, getText(R.string.android_version), Toast.LENGTH_SHORT).show();
-                }
-            } else {
-                Api.donateDialog(MainActivity.this, true);
-            }
-        }
-    }
-
     @Override
     protected void onPause() {
         super.onPause();
@@ -1540,20 +1514,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         switch (requestCode) {
-            case LOCK_VERIFICATION:
-            case REQ_ENTER_PATTERN: {
-                switch (resultCode) {
-                    case RESULT_OK:
-                        showOrLoadApplications();
-                        break;
-                    default:
-                        MainActivity.this.finish();
-                        android.os.Process.killProcess(android.os.Process.myPid());
-                        break;
-                }
-            }
-            break;
-
             case VERIFY_CHECK: {
                 Log.i(Api.TAG, "In VERIFY_CHECK");
                 switch (resultCode) {
@@ -2688,7 +2648,6 @@ public class MainActivity extends AppCompatActivity implements AdapterView.OnIte
             } else {
                 G.hasRoot(true);
                 startRootShell();
-                new SecurityUtil(MainActivity.this).passCheck();
                 registerNetworkObserver();
                 // Ensure FirewallService is started if firewall is enabled
                 if (Api.isEnabled(MainActivity.this)) {

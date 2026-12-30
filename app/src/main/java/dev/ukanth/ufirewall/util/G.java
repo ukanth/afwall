@@ -166,6 +166,8 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     private static final String SHOW_FILTER = "showFilter";
     private static final String PATTERN_MAX_TRY = "patternMax";
     private static final String PATTERN_STEALTH = "stealthMode";
+    private static final String LOCK_TIMEOUT = "lockTimeout";
+    private static final String BLOCK_SCREENSHOTS = "blockScreenshots";
     private static final String ISKINGDETECT = "kingDetect";
     private static final String PWD_ENCRYPT = "pwdEncrypt";
     private static final String PROFILE_PWD = "profilePwd";
@@ -943,6 +945,19 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         return BootRuleManager.isBootInProgress();
     }
 
+    /** @return minutes away from the app after which the app lock is asked again (1 to 5) */
+    public static int lockTimeoutMinutes() {
+        try {
+            return Math.max(1, Math.min(5, Integer.parseInt(gPrefs.getString(LOCK_TIMEOUT, "1"))));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
+    public static boolean blockScreenshots() {
+        return gPrefs.getBoolean(BLOCK_SCREENSHOTS, false);
+    }
+
     public static boolean enableStealthPattern() {
         return gPrefs.getBoolean(PATTERN_STEALTH, false);
     }
@@ -1360,6 +1375,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         
         registerActivityLifecycleCallbacks(this);
         super.onCreate();
+        AppLock.init(this);
         try {
             FlowManager.init(new FlowConfig.Builder(this)
                     .openDatabasesOnInit(true).build());
@@ -1487,7 +1503,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
 
     @Override
     public void onActivityStarted(Activity activity) {
-
+        AppLock.onStarted(activity);
     }
 
     @Override
@@ -1495,10 +1511,12 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         if (activity instanceof MainActivity) {
             isActivityVisible = true;
         }
+        AppLock.onResumed(activity);
     }
 
     @Override
     public void onActivityPaused(Activity activity) {
+        AppLock.onPaused(activity);
         if (activity instanceof MainActivity) {
             isActivityVisible = false;
             cleanupShellInstances();
@@ -1507,6 +1525,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
 
     @Override
     public void onActivityStopped(Activity activity) {
+        AppLock.onStopped(activity);
         if (activity instanceof MainActivity) {
             isActivityVisible = false;
         }

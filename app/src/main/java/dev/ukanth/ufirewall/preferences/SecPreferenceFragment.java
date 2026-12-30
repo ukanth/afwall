@@ -2,13 +2,13 @@ package dev.ukanth.ufirewall.preferences;
 
 import static android.content.Context.FINGERPRINT_SERVICE;
 import static android.content.Context.KEYGUARD_SERVICE;
-import static haibison.android.lockpattern.LockPatternActivity.ACTION_COMPARE_PATTERN;
 import static haibison.android.lockpattern.LockPatternActivity.ACTION_CREATE_PATTERN;
 import static haibison.android.lockpattern.LockPatternActivity.EXTRA_PATTERN;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -17,7 +17,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.content.pm.PackageManager;
-import android.content.res.Resources;
 import android.hardware.fingerprint.FingerprintManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,8 +41,8 @@ import com.afollestad.materialdialogs.MaterialDialog;
 import dev.ukanth.ufirewall.Api;
 import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.admin.AdminDeviceReceiver;
-import dev.ukanth.ufirewall.util.FingerprintUtil;
 import dev.ukanth.ufirewall.util.G;
+import dev.ukanth.ufirewall.util.LockThrottle;
 import dev.ukanth.ufirewall.util.SecurePasswordManager;
 import haibison.android.lockpattern.LockPatternActivity;
 import haibison.android.lockpattern.utils.AlpSettings;
@@ -55,7 +54,6 @@ public class SecPreferenceFragment extends PreferenceFragment implements
     private CheckBoxPreference enableDeviceCheckPref;
 
     private static final int REQ_CREATE_PATTERN = 9877;
-    private static final int REQ_ENTER_PATTERN = 9755;
 
     private static final int REQUEST_CODE_ENABLE_ADMIN = 10237; // identifies
 
@@ -93,10 +91,23 @@ public class SecPreferenceFragment extends PreferenceFragment implements
         setupDeviceSecurityCheck(findPreference("enableDeviceCheck"));
         setupEnableAdmin(findPreference("enableAdmin"));
 
-        //passOption = G.protectionLevel();
+        findPreference("passSetting").setOnPreferenceChangeListener((pref, value) -> {
+            changeLock((String) value);
+            return false; // saved by lockChanged()
+        });
+        enableDeviceCheckPref.setOnPreferenceChangeListener((pref, value) -> {
+            confirmLock(() -> {
+                if ((Boolean) value) {
+                    lockChanged("p0"); // replaces the other locks
+                }
+                enableDeviceCheckPref.setChecked((Boolean) value);
+            });
+            return false;
+        });
+        updatePatternFeatures();
 
         // Hide Fingerprint option if device not support it.
-        if (!FingerprintUtil.isAndroidSupport() || !canUserFingerPrint()) {
+        if (!canUserFingerPrint() && !G.protectionLevel().equals("p3")) {
             ListPreference itemList = (ListPreference) findPreference("passSetting");
             itemList.setEntries(new String[]{
                     getString(R.string.pref_none),
@@ -122,8 +133,8 @@ public class SecPreferenceFragment extends PreferenceFragment implements
                     if (keyguardManager.isKeyguardSecure()) {
                         enableDeviceCheckPref.setEnabled(true);
                     } else {
+                        // keeps its value: in use again once the phone has a screen lock
                         enableDeviceCheckPref.setEnabled(false);
-                        enableDeviceCheckPref.setChecked(false);
                     }
                 }
             } else {
@@ -171,34 +182,68 @@ public class SecPreferenceFragment extends PreferenceFragment implements
 
 
     /**
-     * Set a new password lock
-     *
-     * @param pwd new password (empty to remove the lock)
+     * Another lock was picked. The current one is asked first, and stays on until the new one has
+     * been set up: cancelling at any point changes nothing.
      */
-    private void setPassword(String pwd) {
-        final Resources res = getResources();
-        String msg = "";
-        if (pwd.length() > 0) {
-            String enc = Api.hideCrypt("AFW@LL_P@SSWORD_PR0T3CTI0N", pwd);
-            if (enc != null) {
-                G.profile_pwd(enc);
-                G.isEnc(true);
-                msg = res.getString(R.string.passdefined);
+    private void changeLock(String level) {
+        if (level.equals("p0") && G.protectionLevel().equals("p0")) {
+            return;
+        }
+        confirmLock(() -> {
+            switch (level) {
+                case "p0":
+                    lockChanged("p0");
+                    break;
+                case "p1":
+                    showPasswordActivity();
+                    break;
+                case "p2":
+                    showPatternActivity();
+                    break;
+                case "p3":
+                    checkFingerprintDeviceSupport();
+                    break;
             }
-        } /*else {
-            G.profile_pwd(pwd);
-			G.isEnc(false);
-			msg = res.getString(R.string.passremoved);
-		}*/
-        Api.toast(getActivity(), msg, Toast.LENGTH_SHORT);
+        });
+    }
+
+    private void confirmLock(Runnable confirmed) {
+        ((PreferencesActivity) getActivity()).confirmLock(allowed -> {
+            if (allowed && isAdded()) {
+                confirmed.run();
+            }
+        });
+    }
+
+    /**
+     * Switch to a lock that is ready to use, and drop what was saved for the others.
+     */
+    private void lockChanged(String level) {
+        if (!level.equals("p1")) {
+            SecurePasswordManager.clearPassword();
+        }
+        if (!level.equals("p2")) {
+            G.sPrefs.edit().putString("LockPassword", "").apply();
+        }
+        G.isFingerprintEnabled(level.equals("p3"));
+        if (!level.equals("p0")) {
+            enableDeviceCheckPref.setChecked(false);
+        }
+        ((ListPreference) findPreference("passSetting")).setValue(level);
+        LockThrottle.reset();
+        updatePatternFeatures();
+    }
+
+    private void updatePatternFeatures() {
+        boolean pattern = G.protectionLevel().equals("p2");
+        findPreference("patternMax").setEnabled(pattern);
+        findPreference("stealthMode").setEnabled(pattern);
     }
 
     /**
      * Display Password dialog
-     *
-     * @param itemList
      */
-    private void showPasswordActivity(final ListPreference itemList) {
+    private void showPasswordActivity() {
 
         final MaterialDialog.Builder builder = new MaterialDialog.Builder(getActivity());
         //you should edit this to fit your needs
@@ -227,20 +272,24 @@ public class SecPreferenceFragment extends PreferenceFragment implements
             @Override
             public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
                 //get the two inputs
-                if (firstPass.getText().toString().equals(secondPass.getText().toString())) {
-                    setPassword(firstPass.getText().toString());
-                    G.enableDeviceCheck(false);
-                    dialog.dismiss();
-                } else {
+                String password = firstPass.getText().toString();
+                if (password.isEmpty()) {
+                    Api.toast(getActivity(), getString(R.string.lock_password_required));
+                } else if (!password.equals(secondPass.getText().toString())) {
                     Api.toast(getActivity(), getString(R.string.settings_pwd_not_equal));
+                } else {
+                    if (SecurePasswordManager.storePassword(password)) {
+                        lockChanged("p1");
+                        Api.toast(getActivity(), getString(R.string.passdefined));
+                    } else {
+                        Api.toast(getActivity(), getString(R.string.lock_not_saved));
+                    }
+                    dialog.dismiss();
                 }
             }
         });
 
-        builder.onNegative((dialog, which) -> {
-            itemList.setValueIndex(0);
-            dialog.dismiss();
-        });
+        builder.onNegative((dialog, which) -> dialog.dismiss());
         builder.show();
     }
 
@@ -253,37 +302,6 @@ public class SecPreferenceFragment extends PreferenceFragment implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
                                           String key) {
 
-        if (key.equals("passSetting")) {
-            ListPreference itemList = (ListPreference) findPreference("passSetting");
-            final ListPreference patternMaxTry = (ListPreference) findPreference("patternMax");
-            final CheckBoxPreference stealthMode = (CheckBoxPreference) findPreference("stealthMode");
-            stealthMode.setEnabled(false);
-            patternMaxTry.setEnabled(false);
-            switch (itemList.getValue()) {
-                case "p0":
-                    //disable password completly -- add reconfirmation based on current index
-                    confirmResetPasswords(itemList);
-                    break;
-                case "p1":
-                    //use the existing method to protect password
-                    showPasswordActivity(itemList);
-                    break;
-                case "p2":
-                    //use the existing method to protect password
-                    showPatternActivity();
-                    break;
-                case "p3":
-                    if (FingerprintUtil.isAndroidSupport()) {
-                        checkFingerprintDeviceSupport();
-                    }
-                    break;
-            }
-            // check if device support fingerprint,
-            // if so check if one fingerprint already existed at least
-           /* if (FingerprintUtil.isAndroidSupport()) {
-                checkFingerprintDeviceSupport();
-            }*/
-        }
         if (key.equals("enableAdmin")) {
             boolean value = G.enableAdmin();
             if (value) {
@@ -306,7 +324,7 @@ public class SecPreferenceFragment extends PreferenceFragment implements
                 }
             }
         }
-        if (key.equals("enableStealthPattern")) {
+        if (key.equals("stealthMode")) {
             AlpSettings.Display.setStealthMode(this.getActivity().getApplicationContext(),
                     G.enableStealthPattern());
         }
@@ -342,104 +360,29 @@ public class SecPreferenceFragment extends PreferenceFragment implements
         }
         KeyguardManager keyguardManager = (KeyguardManager) context.getSystemService(KEYGUARD_SERVICE);
         FingerprintManager fingerprintManager = (FingerprintManager) context.getSystemService(FINGERPRINT_SERVICE);
-        ListPreference itemList = (ListPreference) findPreference("passSetting");
 
         // Check whether the device has a Fingerprint sensor.
         if (!fingerprintManager.isHardwareDetected()) {
             Api.toast(context, getString(R.string.device_with_no_fingerprint_sensor));
-            itemList.setValueIndex(0);
         } else {
             // Checks whether fingerprint permission is set on manifest
             if (ActivityCompat.checkSelfPermission(context, Manifest.permission.USE_FINGERPRINT) != PackageManager.PERMISSION_GRANTED) {
                 Api.toast(context, getString(R.string.fingerprint_permission_manifest_missing));
-                itemList.setValueIndex(0);
             } else {
                 // Check whether at least one fingerprint is registered
                 if (!fingerprintManager.hasEnrolledFingerprints()) {
                     Api.toast(context, getString(R.string.register_at_least_one_fingerprint));
-                    itemList.setValueIndex(0);
                 } else {
                     // Checks whether lock screen security is enabled or not
                     if (!keyguardManager.isKeyguardSecure()) {
                         Api.toast(context, getString(R.string.lock_screen_not_enabled));
-                        itemList.setValueIndex(0);
                     } else {
-                        // Anything is ok
-                        if (!G.isFingerprintEnabled()) {
-                            G.isFingerprintEnabled(true);
-                            //make sure we set the index
-                            itemList.setValueIndex(3);
-                            Api.toast(context, getString(R.string.fingerprint_enabled_successfully));
-                        }
+                        lockChanged("p3");
+                        Api.toast(context, getString(R.string.fingerprint_enabled_successfully));
                         return;
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * Make sure it's verified before remove passwords
-     *
-     * @param itemList
-     */
-    private void confirmResetPasswords(final ListPreference itemList) {
-        String pattern = G.sPrefs.getString("LockPassword", "");
-        String pwd = G.profile_pwd();
-        if (pwd.length() > 0) {
-            new MaterialDialog.Builder(getActivity()).cancelable(false)
-                    .title(R.string.confirmation).autoDismiss(false)
-                    .content(R.string.enterpass)
-                    .inputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)
-                    .input(R.string.enterpass, R.string.password_empty, new MaterialDialog.InputCallback() {
-                        @Override
-                        public void onInput(MaterialDialog dialog, CharSequence input) {
-                            String pass = input.toString();
-                            boolean isAllowed = SecurePasswordManager.verifyPassword(
-                                    getActivity().getApplicationContext(), pass);
-                            if (isAllowed) {
-                                G.profile_pwd("");
-                                G.isEnc(false);
-                                itemList.setValueIndex(0);
-                                dialog.dismiss();
-                            } else {
-                                Api.toast(getActivity(), getString(R.string.wrong_password));
-                            }
-                        }
-                    }).show();
-
-        }
-
-        if (pattern.length() > 0) {
-            Intent intent = new Intent(ACTION_COMPARE_PATTERN, null, getActivity(), LockPatternActivity.class);
-            String savedPattern = G.sPrefs.getString("LockPassword", "");
-            intent.putExtra(EXTRA_PATTERN, savedPattern.toCharArray());
-            startActivityForResult(intent, REQ_ENTER_PATTERN);
-        }
-
-        // check if fingerprint enabled and confirm disable by fingerprint itself
-        if (G.isFingerprintEnabled()) {
-
-            final FingerprintUtil.FingerprintDialog dialog;
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                Context context = getActivity();
-                if (context != null) {
-                    dialog = new FingerprintUtil.FingerprintDialog(context);
-                    dialog.setOnFingerprintFailureListener(() -> {
-                        itemList.setValueIndex(3);
-                        dialog.dismiss();
-                    });
-                    dialog.setOnFingerprintUnavailable(() -> {
-                        itemList.setValueIndex(0);
-                    });
-                    dialog.setOnFingerprintSuccess(() -> {
-                        G.isFingerprintEnabled(false);
-                        Api.toast(context, getString(R.string.fingerprint_disabled_successfully));
-                    });
-                    dialog.show();
-                }
-            }
-
         }
     }
 
@@ -475,55 +418,15 @@ public class SecPreferenceFragment extends PreferenceFragment implements
                 handleCreatePatternResult(resultCode, data);
                 break;
             }
-            case REQ_ENTER_PATTERN: {
-                handleEnterPatternResult(resultCode);
-            }
         }
     }
 
     private void handleCreatePatternResult(int resultCode, Intent data) {
-        ListPreference itemList = (ListPreference) findPreference("passSetting");
-        if (resultCode == getActivity().RESULT_OK && data != null) {
-            char[] pattern = data.getCharArrayExtra(EXTRA_PATTERN);
-            if (pattern != null) {
-                savePattern(new String(pattern));
-                enablePatternFeatures();
-            }
-        } else {
-            resetPatternSelection(itemList);
-        }
-    }
-
-    private void handleEnterPatternResult(int resultCode) {
-        ListPreference itemList = (ListPreference) findPreference("passSetting");
-        if (resultCode == getActivity().RESULT_OK) {
-            G.sPrefs.edit().putString("LockPassword", "").apply();
-            if (itemList != null) {
-                itemList.setValueIndex(0);
-            }
-        } else {
-            if (itemList != null) {
-                itemList.setValueIndex(2);
-                G.enableDeviceCheck(false);
-            }
-        }
-    }
-
-    private void savePattern(String pattern) {
-        G.sPrefs.edit().putString("LockPassword", pattern).apply();
-        G.enableDeviceCheck(false);
-    }
-
-    private void enablePatternFeatures() {
-        final ListPreference patternMaxTry = (ListPreference) findPreference("patternMax");
-        final CheckBoxPreference stealthMode = (CheckBoxPreference) findPreference("stealthMode");
-        if (stealthMode != null) stealthMode.setEnabled(true);
-        if (patternMaxTry != null) patternMaxTry.setEnabled(true);
-    }
-
-    private void resetPatternSelection(ListPreference itemList) {
-        if (itemList != null) {
-            itemList.setValueIndex(0);
+        char[] pattern = resultCode == Activity.RESULT_OK && data != null
+                ? data.getCharArrayExtra(EXTRA_PATTERN) : null;
+        if (pattern != null && pattern.length > 0) {
+            G.sPrefs.edit().putString("LockPassword", new String(pattern)).apply();
+            lockChanged("p2");
         }
     }
 }

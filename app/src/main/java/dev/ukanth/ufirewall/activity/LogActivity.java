@@ -64,7 +64,6 @@ import dev.ukanth.ufirewall.log.LogRecyclerViewAdapter;
 import dev.ukanth.ufirewall.util.DateComparator;
 import dev.ukanth.ufirewall.service.LogService;
 import dev.ukanth.ufirewall.util.G;
-import dev.ukanth.ufirewall.util.SecurityUtil;
 import dev.ukanth.ufirewall.util.ThemeHelper;
 import android.os.Handler;
 import android.os.Looper;
@@ -98,17 +97,6 @@ public class LogActivity extends AppCompatActivity implements SwipeRefreshLayout
         if (getSupportActionBar() != null) {
             getSupportActionBar().setHomeButtonEnabled(true);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
-        Bundle bundle = getIntent().getExtras();
-        if(bundle != null) {
-            Object data = bundle.get("validate");
-            if(data != null){
-                String check = (String) data;
-                if(check.equals("yes")) {
-                    new SecurityUtil(LogActivity.this).passCheck();
-                }
-            }
         }
 
         mSwipeLayout = findViewById(R.id.swipeContainer);

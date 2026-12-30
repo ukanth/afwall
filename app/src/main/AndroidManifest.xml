@@ -123,6 +123,10 @@
                 android:value="dev.ukanth.ufirewall.MainActivity" />
         </activity>
         <activity
+            android:name=".activity.LockActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|keyboard|screenLayout"
+            android:exported="false" />
+        <activity
             android:name=".activity.HelpActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:hardwareAccelerated="true"></activity>

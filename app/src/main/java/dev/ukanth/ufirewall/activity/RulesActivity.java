@@ -50,7 +50,6 @@ import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.log.Log;
 import dev.ukanth.ufirewall.service.RootCommand;
 import dev.ukanth.ufirewall.util.G;
-import dev.ukanth.ufirewall.util.SecurityUtil;
 
 public class RulesActivity extends DataDumpActivity {
 
@@ -67,17 +66,6 @@ public class RulesActivity extends DataDumpActivity {
         super.onCreate(savedInstanceState);
         setTitle(getString(R.string.showrules_title));
 
-        //coming from shortcut
-        Bundle bundle = getIntent().getExtras();
-        if (bundle != null) {
-            Object data = bundle.get("validate");
-            if (data != null) {
-                String check = (String) data;
-                if (check.equals("yes")) {
-                   new SecurityUtil( RulesActivity.this).passCheck();
-                }
-            }
-        }
         //sdDumpFile = "rules.log";
     }
 

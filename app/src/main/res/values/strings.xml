@@ -498,6 +498,18 @@
 
     <string name="set_password">Set</string>
     <string name="wrong_password">Incorrect password</string>
+    <string name="lock_try_later">Too many wrong attempts. Try again in %1$d seconds.</string>
+    <string name="lock_password_required">Enter a password</string>
+    <string name="lock_not_saved">The lock could not be changed</string>
+    <string name="lock_timeout">Ask again after</string>
+    <string name="lock_timeout_summary">%1$s away from AFWall+. The lock is always asked after the screen turns off.</string>
+    <string name="lock_timeout_1">1 minute</string>
+    <string name="lock_timeout_2">2 minutes</string>
+    <string name="lock_timeout_3">3 minutes</string>
+    <string name="lock_timeout_4">4 minutes</string>
+    <string name="lock_timeout_5">5 minutes</string>
+    <string name="block_screenshots">Block screenshots</string>
+    <string name="block_screenshots_summary">Also hides AFWall+ in screen recordings and screen sharing</string>
     <string name="password_empty"></string>
     <string name="submit">Submit</string>
     <string name="dialog_color_picker">Color Picker</string>

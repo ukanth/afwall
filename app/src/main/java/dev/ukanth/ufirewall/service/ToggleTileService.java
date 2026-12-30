@@ -17,6 +17,7 @@ import dev.ukanth.ufirewall.R;
 import dev.ukanth.ufirewall.log.Log;
 import dev.ukanth.ufirewall.util.FirewallActions;
 import dev.ukanth.ufirewall.util.G;
+import dev.ukanth.ufirewall.util.SecurityUtil;
 import dev.ukanth.ufirewall.widget.WidgetActionActivity;
 
 @RequiresApi(api = Build.VERSION_CODES.N)
@@ -82,19 +83,7 @@ public class ToggleTileService extends TileService {
     }
 
     private boolean isAppLocked() {
-        if (G.enableDeviceCheck()) {
-            return true;
-        }
-        switch (G.protectionLevel()) {
-            case "p1":
-                return G.profile_pwd().length() > 0;
-            case "p2":
-                return G.sPrefs.getString("LockPassword", "").length() > 0;
-            case "p3":
-                return G.isFingerprintEnabled();
-            default:
-                return false;
-        }
+        return SecurityUtil.activeLock(this) != SecurityUtil.Lock.NONE;
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")

@@ -104,28 +104,16 @@ public class PreferencesActivity extends PreferenceActivity implements SharedPre
 
         prepareLayout();
         subscribe();
-        handleIntentExtras();
     }
 
-    // set when opened from outside the app's screens, which must pass the app lock first
     private SecurityUtil security;
 
-    private void handleIntentExtras() {
-        Bundle bundle = getIntent().getExtras();
-        if (bundle != null) {
-            Object data = bundle.get("validate");
-            if (data != null) {
-                String check = (String) data;
-                if (check.equals("yes")) {
-                    security = new SecurityUtil(PreferencesActivity.this);
-                    security.passCheck(allowed -> {
-                        if (!allowed) {
-                            finish();
-                        }
-                    });
-                }
-            }
-        }
+    /**
+     * Ask for the current app lock, before it is changed or removed.
+     */
+    void confirmLock(SecurityUtil.Callback callback) {
+        security = new SecurityUtil(this);
+        security.passCheck(callback);
     }
 
     @Override

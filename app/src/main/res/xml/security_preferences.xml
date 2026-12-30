@@ -31,6 +31,20 @@
             android:summary="@string/pref_device_desc"
             android:title="@string/pref_device" />
 
+        <ListPreference
+            android:defaultValue="1"
+            android:entries="@array/lock_timeout"
+            android:entryValues="@array/lock_timeout_values"
+            android:key="lockTimeout"
+            android:summary="@string/lock_timeout_summary"
+            android:title="@string/lock_timeout" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="blockScreenshots"
+            android:summary="@string/block_screenshots_summary"
+            android:title="@string/block_screenshots" />
+
        <SwitchPreference
             android:key="enableAdmin"
             android:title="@string/enable_device_admin" />

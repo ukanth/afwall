@@ -147,6 +147,7 @@ import dev.ukanth.ufirewall.util.NetworkChangeDebouncer;
 import dev.ukanth.ufirewall.util.Notifications;
 import dev.ukanth.ufirewall.util.RootFiles;
 import dev.ukanth.ufirewall.util.SystemUids;
+import dev.ukanth.ufirewall.util.TetherRules;
 import dev.ukanth.ufirewall.util.UidListParser;
 import dev.ukanth.ufirewall.util.UidResolver;
 import dev.ukanth.ufirewall.widget.StatusWidget;
@@ -1413,8 +1414,7 @@ public final class Api {
 
             // if tethered, try to match the above rules (if enabled).  no match -> fall through to the
             // normal 3G/wifi rules
-            cmds.add("-A " + chainName + "-wifi-tether -j " + chainName + "-wifi-fork");
-            cmds.add("-A " + chainName + "-3g-tether -j " + chainName + "-3g-fork");
+            cmds.addAll(TetherRules.fallThrough(chainName));
 
             // NOTE: we still need to open a hole to let WAN-only UIDs talk to a DNS server
             // on the LAN - use specific DNS servers instead of opening to all LAN hosts

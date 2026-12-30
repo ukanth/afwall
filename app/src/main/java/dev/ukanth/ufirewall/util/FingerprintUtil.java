@@ -26,6 +26,7 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.view.WindowManager;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -84,6 +85,8 @@ public class FingerprintUtil {
 
         FingerprintHandler helper;
 
+        private static final long RETRY_DELAY_MS = 2000;
+
         FingerprintManager.CryptoObject cryptoObject;
 
         // callbacks
@@ -114,6 +117,12 @@ public class FingerprintUtil {
             KEY_NAME = GetKey(getContext());
 
             setFullscreenDialog();
+
+            // Android 16 no longer calls onBackPressed()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                        OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::cancelled);
+            }
         }
 
         // Full screen
@@ -143,13 +152,17 @@ public class FingerprintUtil {
         protected void onStart() {
             super.onStart();
 
-            startReadFingerTip();
+            // after show(): if there is nothing to read, the dialog must be able to close itself
+            errorText.post(this::startReadFingerTip);
         }
 
         @Override
         public void onBackPressed() {
-            super.onBackPressed();
+            cancelled();
+        }
 
+        private void cancelled() {
+            dismiss();
             if(failureCallback != null){
 
                 failureCallback.then();
@@ -251,7 +264,9 @@ public class FingerprintUtil {
 
             if(helper != null){
 
-                helper.stopAuth();
+                FingerprintHandler stopped = helper;
+                helper = null;
+                stopped.stopAuth();
             }
         }
 
@@ -265,13 +280,9 @@ public class FingerprintUtil {
         }
 
         private void handleUnavailableFingerprint(int messageResId, String reason) {
-            // Fingerprint enrollment or lock-screen changes invalidate the saved keystore key.
+            // the fingerprint lock stays on: another check has to take over
             Log.e(TAG, reason);
-            G.isFingerprintEnabled(false);
-            if (errorText != null) {
-                errorText.setText(messageResId);
-            }
-            Api.toast(getContext(), getContext().getString(R.string.fingerprint_security_changed));
+            Api.toast(getContext(), getContext().getString(messageResId));
             if(isShowing()) {
                 dismiss();
             }
@@ -376,13 +387,26 @@ public class FingerprintUtil {
             @Override
             public void onAuthenticationError(int errMsgId, CharSequence errString) {
 
-                // First attempts always fail due to interruption by SuperSU dialog.
-                // So, this view should be first responder.
-                // We ignore any errors and repeat process again :)
-                //
-                // this.update(getContext().getString(R.string.fingerprint_authentication_error) + errString, false);
-
-                startReadFingerTip();
+                if (helper != this || !isShowing()) {
+                    return; // cancelled by stopReadFingerTip()
+                }
+                helper = null;
+                if (errMsgId == FingerprintManager.FINGERPRINT_ERROR_LOCKOUT
+                        || errMsgId == FingerprintManager.FINGERPRINT_ERROR_LOCKOUT_PERMANENT) {
+                    handleUnavailableFingerprint(R.string.fingerprint_authentication_failed,
+                            "Fingerprint is blocked after too many attempts");
+                    return;
+                }
+                if (errMsgId != FingerprintManager.FINGERPRINT_ERROR_CANCELED) {
+                    errorText.setText(errString);
+                }
+                // interrupted (e.g. by a root prompt) or timed out: try again,
+                // but not at once, or this loops while the sensor refuses
+                errorText.postDelayed(() -> {
+                    if (isShowing() && helper == null && errorText.hasWindowFocus()) {
+                        startReadFingerTip();
+                    }
+                }, RETRY_DELAY_MS);
             }
 
 

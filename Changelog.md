@@ -1,6 +1,18 @@
 AFWall+ Changelog
 ==================
 
+AFWall+ v5.2.0
+
+    Added: Security - "Ask again after" (1 to 5 minutes away from AFWall+); the lock is also asked after the screen turns off
+    Added: Security - "Block screenshots" option; with a lock set, AFWall+ is hidden in the recent apps list (Android 13+)
+    Improved: Security - the lock password is stored as a salted hash (older ones are converted at the next unlock), and repeated wrong passwords or patterns have to wait
+    Improved: Security - nothing is shown behind the lock screen any more
+    Changed: Security - the fingerprint lock asks for the phone's PIN, pattern or password when fingerprints can't be used, instead of turning itself off
+    Changed: Security - without a screen lock on the phone, the fingerprint and device locks leave AFWall+ open, and work again once there is one
+    Fixed: Security - cancelling the pattern or device lock left the log and the rules open (from the app shortcuts)
+    Fixed: Security - an empty password was accepted; changing or cancelling the lock type could leave AFWall+ without a lock
+    Fixed: Blocked apps could use mobile data during USB tethering with Tether control on
+
 AFWall+ v5.1.0
 
     Added: Security - Tasker/Locale actions are saved and protected in AFWall+'s editor (screen lock asked when set); only actions saved there can control AFWall+

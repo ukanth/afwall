@@ -1,6 +1,5 @@
 package dev.ukanth.ufirewall.util;
 
-import static dev.ukanth.ufirewall.util.G.isDonate;
 import static haibison.android.lockpattern.LockPatternActivity.ACTION_COMPARE_PATTERN;
 import static haibison.android.lockpattern.LockPatternActivity.EXTRA_PATTERN;
 
@@ -9,12 +8,8 @@ import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.text.InputType;
 import android.util.Log;
-import android.widget.Toast;
-
-import androidx.annotation.RequiresApi;
 
 import com.afollestad.materialdialogs.MaterialDialog;
 
@@ -23,45 +18,24 @@ import dev.ukanth.ufirewall.R;
 import haibison.android.lockpattern.LockPatternActivity;
 
 /**
+ * Asks for the app lock and reports the result.
+ * <p>
  * Created by ukanth on 17/3/18.
  */
-
 public class SecurityUtil {
 
+    private static final int REQ_ENTER_PATTERN = 9755;
+    private static final int LOCK_VERIFICATION = 1212;
+
+    public enum Lock {NONE, DEVICE, PASSWORD, PATTERN, FINGERPRINT}
+
     private final Context context;
-
-    public static final int REQ_ENTER_PATTERN = 9755;
-    public static final int LOCK_VERIFICATION = 1212;
-
     private final Activity activity;
+    private Callback callback;
 
     public SecurityUtil(Activity activity) {
         this.activity = activity;
         this.context = activity.getApplicationContext();
-    }
-
-    private void deviceCheck() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if ((G.isDoKey(context) || isDonate())) {
-                KeyguardManager keyguardManager = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
-                if (keyguardManager.isKeyguardSecure()) {
-                    Intent createConfirmDeviceCredentialIntent = keyguardManager.createConfirmDeviceCredentialIntent(null, null);
-                    if (createConfirmDeviceCredentialIntent != null) {
-                        try {
-                            activity.startActivityForResult(createConfirmDeviceCredentialIntent, LOCK_VERIFICATION);
-                            return;
-                        } catch (ActivityNotFoundException e) {
-                        }
-                    }
-                } else {
-                    Toast.makeText(activity, context.getText(R.string.android_version), Toast.LENGTH_SHORT).show();
-                }
-            } else if (callback == null) {
-                Api.donateDialog(activity, true);
-            }
-            // no device lock to check: the app's screens let the user in then, so do the same
-            report(true);
-        }
     }
 
     /**
@@ -71,57 +45,58 @@ public class SecurityUtil {
         void onResult(boolean allowed);
     }
 
-    // set in callback mode: the caller continues after the check, and cancelling only reports it
-    private Callback callback;
+    /**
+     * @return the lock to ask for. The device and fingerprint locks rely on the screen lock of the
+     * phone: without one, AFWall+ is open too
+     */
+    public static Lock activeLock(Context ctx) {
+        if (G.enableDeviceCheck() && (G.isDoKey(ctx) || G.isDonate())) {
+            return isKeyguardSecure(ctx) ? Lock.DEVICE : Lock.NONE;
+        }
+        switch (G.protectionLevel()) {
+            case "p1":
+                return G.profile_pwd().length() > 0 ? Lock.PASSWORD : Lock.NONE;
+            case "p2":
+                return pattern().length() > 0 ? Lock.PATTERN : Lock.NONE;
+            case "p3":
+                return isKeyguardSecure(ctx) ? Lock.FINGERPRINT : Lock.NONE;
+            default:
+                return Lock.NONE;
+        }
+    }
+
+    private static boolean isKeyguardSecure(Context ctx) {
+        KeyguardManager km = (KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
+        return km != null && km.isKeyguardSecure();
+    }
+
+    private static String pattern() {
+        return G.sPrefs.getString("LockPassword", "");
+    }
 
     /**
-     * Check the app lock, then report the result instead of just letting the user in (as
-     * {@link #passCheck()} does for the app's screens). For actions started outside the app
-     * (widgets, tile). Cancelling calls back with false; it doesn't close the app.
+     * Check the app lock, then report the result; cancelling reports false.
      * <p>
      * The activity must pass its onActivityResult() calls to {@link #handleActivityResult}.
      */
     public void passCheck(Callback callback) {
-        if (!isPasswordProtected()) {
-            callback.onResult(true);
-            return;
-        }
+        Lock lock = activeLock(context);
         this.callback = callback;
-        if (!startPrompt()) {
-            // nothing to ask for the configured lock (e.g. fingerprint no longer available)
-            report(true);
-        }
-    }
-
-    /**
-     * @return true if a prompt was started; it reports its result through the callback
-     */
-    private boolean startPrompt() {
-        if (G.enableDeviceCheck()) {
-            deviceCheck();
-            return true;
-        }
-        switch (G.protectionLevel()) {
-            case "p1":
-                if (G.profile_pwd().length() > 0) {
-                    requestPassword();
-                    return true;
-                }
-                return false;
-            case "p2":
-                if (G.sPrefs.getString("LockPassword", "").length() > 0) {
-                    requestPassword();
-                    return true;
-                }
-                return false;
-            case "p3":
-                if (FingerprintUtil.isAndroidSupport() && G.isFingerprintEnabled()) {
-                    requestFingerprint();
-                    return true;
-                }
-                return false;
+        switch (lock) {
+            case DEVICE:
+                requestDeviceCredential();
+                break;
+            case PASSWORD:
+                requestPassword();
+                break;
+            case PATTERN:
+                requestPattern();
+                break;
+            case FINGERPRINT:
+                requestFingerprint();
+                break;
             default:
-                return false;
+                report(true);
         }
     }
 
@@ -132,7 +107,15 @@ public class SecurityUtil {
         if (callback == null || (requestCode != LOCK_VERIFICATION && requestCode != REQ_ENTER_PATTERN)) {
             return false;
         }
-        report(resultCode == Activity.RESULT_OK);
+        boolean allowed = resultCode == Activity.RESULT_OK;
+        if (requestCode == REQ_ENTER_PATTERN) {
+            if (allowed) {
+                LockThrottle.reset();
+            } else if (resultCode == LockPatternActivity.RESULT_FAILED) {
+                LockThrottle.failed(G.getMaxPatternTry());
+            }
+        }
+        report(allowed);
         return true;
     }
 
@@ -144,151 +127,75 @@ public class SecurityUtil {
         }
     }
 
-    public boolean passCheck() {
-        if (G.enableDeviceCheck()) {
-            deviceCheck();
-            return true;
-        } else {
-            switch (G.protectionLevel()) {
-                case "p0":
-                    return true;
-                case "p1":
-                    final String oldpwd = G.profile_pwd();
-                    if (oldpwd.length() == 0) {
-                        return true;
-                    } else {
-                        // Check the password
-                        requestPassword();
-                        return true;
-                    }
-                case "p2":
-                    final String pwd = G.sPrefs.getString("LockPassword", "");
-                    if (pwd.length() == 0) {
-                        return true;
-                    } else {
-                        requestPassword();
-                        return true;
-                    }
-                case "p3":
-                    /* TODO: Testing is required before enabling this.
-                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q){
-                        if (BiometricUtil.isAndroidSupport() && G.isFingerprintEnabled()) {
-                            requestFingerprintQ();
-                            return true;
-                        }
-                    } else {*/
-                        if (FingerprintUtil.isAndroidSupport() && G.isFingerprintEnabled()) {
-                            requestFingerprint();
-                            return true;
-                        }
-                    //}
-                    break;
-            }
+    @SuppressWarnings("deprecation")
+    private void requestDeviceCredential() {
+        KeyguardManager km = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+        Intent confirm = km.createConfirmDeviceCredentialIntent(null, null);
+        if (confirm == null) {
+            report(true); // no screen lock on the phone
+            return;
         }
-        return false;
+        try {
+            activity.startActivityForResult(confirm, LOCK_VERIFICATION);
+        } catch (ActivityNotFoundException e) {
+            Log.e(G.TAG, "No screen to confirm the screen lock", e);
+            report(false);
+        }
     }
 
-
-    public boolean isPasswordProtected() {
-        return (G.enableDeviceCheck() || (G.protectionLevel().equals("p1") && G.profile_pwd().length() > 0)
-                || G.sPrefs.getString("LockPassword", "").length() > 0 || (FingerprintUtil.isAndroidSupport() && G.isFingerprintEnabled()));
-
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.M)
     private void requestFingerprint() {
         FingerprintUtil.FingerprintDialog dialog = new FingerprintUtil.FingerprintDialog(activity);
-        dialog.setOnFingerprintFailureListener(() -> {
-            if (callback != null) {
-                report(false);
-            } else {
-                gracefulShutdown();
-            }
-        });
-        if (callback != null) {
-            dialog.setOnFingerprintSuccess(() -> report(true));
-        }
+        dialog.setOnFingerprintSuccess(() -> report(true));
+        dialog.setOnFingerprintFailureListener(() -> report(false));
+        // no fingerprint enrolled, sensor missing or blocked: the phone's PIN / pattern / password
+        dialog.setOnFingerprintUnavailable(this::requestDeviceCredential);
         dialog.show();
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.Q)
-    private void requestFingerprintQ() {
-        BiometricUtil.FingerprintDialog dialog = new BiometricUtil.FingerprintDialog(activity);
-        dialog.setOnFingerprintFailureListener(() -> {
-            gracefulShutdown();
-        });
-        dialog.show();
+    private void requestPattern() {
+        if (isThrottled()) {
+            report(false);
+            return;
+        }
+        Intent intent = new Intent(ACTION_COMPARE_PATTERN, null, context, LockPatternActivity.class);
+        intent.putExtra(EXTRA_PATTERN, pattern().toCharArray());
+        activity.startActivityForResult(intent, REQ_ENTER_PATTERN);
     }
 
     private void requestPassword() {
-        switch (G.protectionLevel()) {
-            case "p1":
-
-                MaterialDialog.Builder builder = new MaterialDialog.Builder(activity).cancelable(false)
-                        .title(R.string.pass_titleget).autoDismiss(false)
-                        .inputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)
-                        .positiveText(R.string.submit)
-                        .negativeText(R.string.Cancel)
-                        .onNegative((dialog, which) -> {
-                            if (callback != null) {
-                                dialog.dismiss();
-                                report(false);
-                            } else {
-                                gracefulShutdown();
-                            }
-                        })
-                        .input(R.string.enterpass, R.string.password_empty, (dialog, input) -> {
-                            // compared as typed: any character may be part of a password
-                            String pass = input.toString();
-                            // Use secure password manager for verification and auto-migration
-                            boolean isAllowed = SecurePasswordManager.verifyPassword(context, pass);
-                            
-                            if (isAllowed) {
-                                dialog.dismiss();
-                                report(true);
-                            } else {
-                                Api.toast(activity, context.getString(R.string.wrong_password));
-                            }
-                        });
-
-                builder.show();
-                break;
-            case "p2":
-                Intent intent = new Intent(ACTION_COMPARE_PATTERN, null, context, LockPatternActivity.class);
-                String savedPattern = G.sPrefs.getString("LockPassword", "");
-                intent.putExtra(EXTRA_PATTERN, savedPattern.toCharArray());
-                activity.startActivityForResult(intent, REQ_ENTER_PATTERN);
-                break;
-        }
-
+        new MaterialDialog.Builder(activity).cancelable(false)
+                .title(R.string.pass_titleget).autoDismiss(false)
+                .inputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)
+                .positiveText(R.string.submit)
+                .negativeText(R.string.Cancel)
+                .onNegative((dialog, which) -> {
+                    dialog.dismiss();
+                    report(false);
+                })
+                .input(R.string.enterpass, R.string.password_empty, (dialog, input) -> {
+                    if (isThrottled()) {
+                        return;
+                    }
+                    // compared as typed: any character may be part of a password
+                    if (SecurePasswordManager.verifyPassword(context, input.toString())) {
+                        LockThrottle.reset();
+                        dialog.dismiss();
+                        report(true);
+                    } else {
+                        LockThrottle.failed(1);
+                        if (!isThrottled()) {
+                            Api.toast(activity, context.getString(R.string.wrong_password));
+                        }
+                    }
+                }).show();
     }
 
-    /**
-     * Perform graceful shutdown instead of abrupt process termination
-     * This ensures proper cleanup and prevents firewall rules from being left in inconsistent state
-     */
-    private void gracefulShutdown() {
-        try {
-            // Give some time for any pending operations to complete
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                try {
-                    // Attempt to save any pending state or cleanup
-                    activity.moveTaskToBack(true);
-                    activity.finishAndRemoveTask();
-                } catch (Exception e) {
-                    // If graceful methods fail, fall back to finish()
-                    activity.finish();
-                } finally {
-                    // Only use process kill as absolute last resort after cleanup attempt
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        android.os.Process.killProcess(android.os.Process.myPid());
-                    }, 500); // 500ms delay to allow cleanup
-                }
-            });
-        } catch (Exception e) {
-            Log.e("SecurityUtil", "Error during graceful shutdown", e);
-            // Emergency fallback
-            activity.finish();
+    /** @return true, after telling the user, if the next try is not allowed yet */
+    private boolean isThrottled() {
+        int seconds = LockThrottle.secondsLeft();
+        if (seconds > 0) {
+            Api.toast(activity, context.getString(R.string.lock_try_later, seconds));
         }
+        return seconds > 0;
     }
 }
