@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Не може да забраните защитната стена. Защитена е с парола!</string>
     <string name="widget_label_status">AFWall + Ключ</string>
-    <string name="widget_label_settings">AFWall + настройки</string>
-    <string name="widget_label_settings_old">AFWall + настройки (Стар)</string>
     <!-- Color Picker -->
     <string name="color_pick">Изберете цвят за прилагане</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Профили</string>
     <string name="custom_title1">Потребителско име за профил по подразбиране</string>
-    <string name="toggle_enable">Разреши Защитната стена</string>
-    <string name="toggle_disable">Забрани Защитната стена</string>
-    <string name="toggle_default">Активиране на профила по подразбиране</string>
-    <string name="toggle_profile1">Активирайте профил 1</string>
-    <string name="toggle_profile2">Активирайте профил 2</string>
-    <string name="toggle_profile3">Активирайте профил 3</string>
     <string name="multipleProfiles">Множество профили</string>
     <string name="defaultProfile">По подразбиране</string>
     <string name="profile1">Профил 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Изключи</string>
     <string name="apply_color">Изберете цвят за прилагане</string>
     <string name="binaries">Изпълними файлове</string>
-    <string name="widgets">Притурки</string>
     <string name="exports">Изнасяне</string>
     <string name="imports">Внасяне</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Управление на профили</string>
     <string name="manage_profiles_summary">Добавяне или премахване на профили</string>
     <string name="profiles">Профил </string>
-    <string name="widget_prefs_title">Позиция на притурката</string>
-    <string name="xTitle">Позиция X на притурка</string>
-    <string name="xTitleSummary">Ръчна замяна на X позиция</string>
-    <string name="xTitleDialog">Задай X позиция (число)</string>
-    <string name="yTitle">Позиция Y на притурка</string>
-    <string name="yTitleSummary">Ръчна замяна на Y позиция</string>
-    <string name="yTitleDialog">Задай Y позиция (число)</string>
     <string name="permissiondenied_importexport">Отказани са разрешения за Четене/Писане. Моля, предоставете достъп за експортиране/импортиране.</string>
     <string name="permissiondenied_asset">Отказани са разрешения за Четене/Писане. Моля, предоставете достъп на AFWAll+ binaries.</string>
     <string name="log_deletedapp">Изтрито приложение</string>

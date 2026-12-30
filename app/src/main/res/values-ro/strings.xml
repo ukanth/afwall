@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Firewall-ul nu poate fi dezactivat. Protejat cu parolă!</string>
     <string name="widget_label_status">AFWall + comutare</string>
-    <string name="widget_label_settings">Setări AFWall +</string>
-    <string name="widget_label_settings_old">Setări (Vechi) AFWall+</string>
     <!-- Color Picker -->
     <string name="color_pick">Alege culoarea</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profiluri</string>
     <string name="custom_title1">Nume personalizat pentru profilul implicit</string>
-    <string name="toggle_enable">Activează Firewall</string>
-    <string name="toggle_disable">Dezactivează Firewall</string>
-    <string name="toggle_default">Activează profilul implicit</string>
-    <string name="toggle_profile1">Activează Profilul 1</string>
-    <string name="toggle_profile2">Activează Profilul 2</string>
-    <string name="toggle_profile3">Activează Profilul 3</string>
     <string name="multipleProfiles">Profiluri multiple</string>
     <string name="defaultProfile">Implicit</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Dezactivează</string>
     <string name="apply_color">Alege culoarea pentru a aplica</string>
     <string name="binaries">Binare</string>
-    <string name="widgets">Widget-uri</string>
     <string name="exports">Exportă</string>
     <string name="imports">Importă</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Administrează profiluri</string>
     <string name="manage_profiles_summary">Adaugă sau elimină profiluri</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Poziție widget</string>
-    <string name="xTitle">Poziția X widget</string>
-    <string name="xTitleSummary">Reglare manuală a poziției X</string>
-    <string name="xTitleDialog">Setează poziţia X (număr)</string>
-    <string name="yTitle">Poziția Y widget</string>
-    <string name="yTitleSummary">Reglare manuală a poziției Y</string>
-    <string name="yTitleDialog">Setează poziţia Y (număr)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Aplicație ștearsă</string>

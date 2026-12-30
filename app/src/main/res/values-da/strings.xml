@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Kan ikke deaktivere firewall. Password-beskyttet!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall + indstillinger</string>
-    <string name="widget_label_settings_old">AFWall + indstillinger (gamle)</string>
     <!-- Color Picker -->
     <string name="color_pick">Vælg farve til at anvende</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profiler</string>
     <string name="custom_title1">Brugerdefineret navn for standard profil</string>
-    <string name="toggle_enable">Aktivere firewall</string>
-    <string name="toggle_disable">Deaktiver firewall</string>
-    <string name="toggle_default">Aktivere standardprofil</string>
-    <string name="toggle_profile1">Aktivere profil 1</string>
-    <string name="toggle_profile2">Aktivere profil 2</string>
-    <string name="toggle_profile3">Aktivere profil 3</string>
     <string name="multipleProfiles">Flere profiler</string>
     <string name="defaultProfile">Standard</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Deaktiver</string>
     <string name="apply_color">Vælg farve til at anvende</string>
     <string name="binaries">Binære filer</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Eksportere</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Administrere profiler</string>
     <string name="manage_profiles_summary">Tilføje eller fjerne profiler</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Widget positioner</string>
-    <string name="xTitle">Widget X-position</string>
-    <string name="xTitleSummary">Manuel Tilsidesæt X position</string>
-    <string name="xTitleDialog">Indstille X-position (tal)</string>
-    <string name="yTitle">Widget Y position</string>
-    <string name="yTitleSummary">Manuel Tilsidesæt Y position</string>
-    <string name="yTitleDialog">Indstil Y position (tal)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

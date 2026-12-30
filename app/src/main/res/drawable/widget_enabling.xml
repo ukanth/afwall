@@ -6,7 +6,7 @@
     <!-- Processing overlay -->
     <item android:gravity="center">
         <shape android:shape="oval">
-            <size android:width="16dp" android:height="16dp" />
+            <size android:width="114dp" android:height="114dp" />
             <solid android:color="#80FF9800" />
         </shape>
     </item>

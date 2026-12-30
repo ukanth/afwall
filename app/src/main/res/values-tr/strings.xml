@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Güvenlik duvarı devre dışı bırakılamıyor. Parola korumalı!</string>
     <string name="widget_label_status">AFWall+ Anahtarı</string>
-    <string name="widget_label_settings">AFWall+ Ayarları</string>
-    <string name="widget_label_settings_old">AFWall+ Ayarları (Eski)</string>
     <!-- Color Picker -->
     <string name="color_pick">Uygulamak için renk seçin</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profiller</string>
     <string name="custom_title1">Varsayılan profil için özel isim</string>
-    <string name="toggle_enable">Güvenlik duvarını etkinleştir</string>
-    <string name="toggle_disable">Güvenlik duvarını devre dışı bırak</string>
-    <string name="toggle_default">Varsayılan profili etkinleştir</string>
-    <string name="toggle_profile1">Profil 1 etkinleştir</string>
-    <string name="toggle_profile2">Profil 2 etkinleştir</string>
-    <string name="toggle_profile3">Profil 3 etkinleştir</string>
     <string name="multipleProfiles">Çoklu profil</string>
     <string name="defaultProfile">Varsayılan</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Devre dışı bırak</string>
     <string name="apply_color">Uygulamak için renk seçin</string>
     <string name="binaries">Binaryler</string>
-    <string name="widgets">Widgetlar</string>
     <string name="exports">Dışa aktar</string>
     <string name="imports">İçe aktar</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Profilleri yönet</string>
     <string name="manage_profiles_summary">Profil ekle veya kaldır</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Widget konumları</string>
-    <string name="xTitle">Widget X konumu</string>
-    <string name="xTitleSummary">X konumunu ayarla</string>
-    <string name="xTitleDialog">X konumunu ayarla (sayı)</string>
-    <string name="yTitle">Widget Y konumu</string>
-    <string name="yTitleSummary">Y konumunu ayarla</string>
-    <string name="yTitleDialog">Y konumunu ayarla (sayı)</string>
     <string name="permissiondenied_importexport">Depolama için okuma/yazma izni reddedildi. Kuralları içe/dışa aktarmak için lütfen izin verin.</string>
     <string name="permissiondenied_asset">Depolama için okuma/yazma izni reddedildi. AFWall+ binarylerini kopyalamak için lütfen izin verin.</string>
     <string name="log_deletedapp">Silinmiş Uygulama</string>

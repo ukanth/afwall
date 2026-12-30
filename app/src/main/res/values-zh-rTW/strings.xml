@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">防火牆受密碼保護，無法停用！</string>
     <string name="widget_label_status">AFWall+ 開關</string>
-    <string name="widget_label_settings">AFWall+ 設定</string>
-    <string name="widget_label_settings_old">AFWall+ 舊設定</string>
     <!-- Color Picker -->
     <string name="color_pick">按下顏色以套用修改</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">設定檔</string>
     <string name="custom_title1">自定義預設配置名稱</string>
-    <string name="toggle_enable">啟用防火牆</string>
-    <string name="toggle_disable">停用防火牆</string>
-    <string name="toggle_default">啟用預設配置</string>
-    <string name="toggle_profile1">啟用配置1</string>
-    <string name="toggle_profile2">啟用配置2</string>
-    <string name="toggle_profile3">啟用配置3</string>
     <string name="multipleProfiles">多個配置文件</string>
     <string name="defaultProfile">預設</string>
     <string name="profile1">設定檔 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">停用</string>
     <string name="apply_color">按下顏色以套用修改</string>
     <string name="binaries">二進位檔案</string>
-    <string name="widgets">小工具</string>
     <string name="exports">匯出</string>
     <string name="imports">匯入</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">管理設定檔</string>
     <string name="manage_profiles_summary">新增或刪除設定檔</string>
     <string name="profiles">設定檔 </string>
-    <string name="widget_prefs_title">小工具位置</string>
-    <string name="xTitle">小工具X軸位置</string>
-    <string name="xTitleSummary">手動複寫X軸位置</string>
-    <string name="xTitleDialog">設定X軸位置(數字)</string>
-    <string name="yTitle">小工具Y軸位置</string>
-    <string name="yTitleSummary">手動複寫Y軸位置</string>
-    <string name="yTitleDialog">設定Y軸位置(數字)</string>
     <string name="permissiondenied_importexport">讀/寫儲存空間權限被拒絕。請授予匯出/匯入規則的存取權限。</string>
     <string name="permissiondenied_asset">讀/寫儲存空間權限被拒絕。請授予權限以便複製 AFWall+ 二進制檔案。</string>
     <string name="log_deletedapp">刪除應用程式</string>

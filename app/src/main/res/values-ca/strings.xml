@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Cannot disable firewall. Password protected!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">Configuració de AFWall+</string>
-    <string name="widget_label_settings_old">AFWall+ Settings (Old)</string>
     <!-- Color Picker -->
     <string name="color_pick">Select color to apply</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Perfils</string>
     <string name="custom_title1">Nom personalitzat per al perfil Predeterminat</string>
-    <string name="toggle_enable">Enable firewall</string>
-    <string name="toggle_disable">Disable firewall</string>
-    <string name="toggle_default">Activate default profile</string>
-    <string name="toggle_profile1">Activa el Perfil1</string>
-    <string name="toggle_profile2">Activa el Perfil2</string>
-    <string name="toggle_profile3">Activa el Perfil3</string>
     <string name="multipleProfiles">Multiple profiles</string>
     <string name="defaultProfile">Predeterminat</string>
     <string name="profile1">Perfil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Desactiva</string>
     <string name="apply_color">Select color to apply</string>
     <string name="binaries">Binaris</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Exporta</string>
     <string name="imports">Importa</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Manage profiles</string>
     <string name="manage_profiles_summary">Add or remove profiles</string>
     <string name="profiles">Profile </string>
-    <string name="widget_prefs_title">Widget positions</string>
-    <string name="xTitle">Widget X position</string>
-    <string name="xTitleSummary">Manual override X position</string>
-    <string name="xTitleDialog">Set X position (number)</string>
-    <string name="yTitle">Widget Y position</string>
-    <string name="yTitleSummary">Manual override Y position</string>
-    <string name="yTitleDialog">Set Y position (number)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Kan inte inaktivera brandväggen. Lösenordsskyddad!</string>
     <string name="widget_label_status">AFWall+ växla</string>
-    <string name="widget_label_settings">AFWall+ inställningar</string>
-    <string name="widget_label_settings_old">AFWall+ inställningar(gamla)</string>
     <!-- Color Picker -->
     <string name="color_pick">Tryck på en färg för välja</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profiler</string>
     <string name="custom_title1">Eget namn för standardprofil</string>
-    <string name="toggle_enable">Aktivera brandväggen</string>
-    <string name="toggle_disable">Inaktivera brandväggen</string>
-    <string name="toggle_default">Aktivera standardprofil</string>
-    <string name="toggle_profile1">Aktivera profil 1</string>
-    <string name="toggle_profile2">Aktivera profil 2</string>
-    <string name="toggle_profile3">Aktivera profil 3</string>
     <string name="multipleProfiles">Multipla profiler</string>
     <string name="defaultProfile">Standard</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Inaktivera</string>
     <string name="apply_color">Tryck på en färg för välja</string>
     <string name="binaries">Binärer</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Export</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Hantera profiler</string>
     <string name="manage_profiles_summary">Lägga till eller ta bort profiler</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Widget positioner</string>
-    <string name="xTitle">Widget X-position</string>
-    <string name="xTitleSummary">Manuell inställning av X-position</string>
-    <string name="xTitleDialog">Ange X-position (siffra)</string>
-    <string name="yTitle">Widget Y-position</string>
-    <string name="yTitleSummary">Manuell inställning av Y-position</string>
-    <string name="yTitleDialog">Ange Y-position (siffra)</string>
     <string name="permissiondenied_importexport">Läs/skrivbehörighet till lagring nekad. Vänligen ge åtkomst för att kunna exportera och importera regler.</string>
     <string name="permissiondenied_asset">Läs/skrivbehörighet till lagring nekad. Vänligen ge åtkomst för att kunna kopiera AFWALL+ binärer.</string>
     <string name="log_deletedapp">Borttagen app</string>

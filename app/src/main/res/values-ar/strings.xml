@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">لا يمكن تعطيل جدار الحماية - محمي بكلمة مرور!</string>
     <string name="widget_label_status">تبديل AFWall+</string>
-    <string name="widget_label_settings">إعدادات AFWall+</string>
-    <string name="widget_label_settings_old">إعدادات AFWall+ (قديم)</string>
     <!-- Color Picker -->
     <string name="color_pick">حدد لون لتطبيقه</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">الأوضاع</string>
     <string name="custom_title1">اسم مخصص للوضع الإفتراضي</string>
-    <string name="toggle_enable">تفعيل جدار الحماية</string>
-    <string name="toggle_disable">تعطيل جدار الحماية</string>
-    <string name="toggle_default">تنشيط الوضع الإفتراضي</string>
-    <string name="toggle_profile1">تنشيط الوضع 1</string>
-    <string name="toggle_profile2">تنشيط الوضع 2</string>
-    <string name="toggle_profile3">تنشيط الوضع 3</string>
     <string name="multipleProfiles">أنماط متعددة</string>
     <string name="defaultProfile">الإفتراضي</string>
     <string name="profile1">ملف التعريف 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">تعطيل</string>
     <string name="apply_color">حدد اللون الذي ستطبقه</string>
     <string name="binaries">الثنائيات</string>
-    <string name="widgets">عناصر واجهة المستخدم</string>
     <string name="exports">تصدير</string>
     <string name="imports">إستيراد</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">إدارة الأوضاع</string>
     <string name="manage_profiles_summary">إضافة أو إزالة ملفات تعريف</string>
     <string name="profiles">ملف التعريف </string>
-    <string name="widget_prefs_title">موقع التطبيق المصغر</string>
-    <string name="xTitle">الموضع X للتطبيق المصغر</string>
-    <string name="xTitleSummary">التجاوز اليدوي للموضع X</string>
-    <string name="xTitleDialog">حدد X الموضع (عدد)</string>
-    <string name="yTitle">الموضع ع للتطبيق المصغر</string>
-    <string name="yTitleSummary">التجاوز اليدوي للموضع Y</string>
-    <string name="yTitleDialog">ضبط الموقع Y (رقم)</string>
     <string name="permissiondenied_importexport">تم رفض تصريح القراءة/الكتابة على وحدة التخزين. الرجاء امنح التصريح لاجل استيراد/تصدير قواعد البيانات.</string>
     <string name="permissiondenied_asset">تم رفض تصريح القراءة/الكتابة على وحدة التخزين. الرجاء امنح التصريح لاجل نسخ AFWAll+ قواعد البيانات.</string>
     <string name="log_deletedapp">التطبيقات المحذوفة</string>

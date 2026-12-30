@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Firefall kann nicht deaktiviert werden. Es wurde ein Passwort festgelegt!</string>
     <string name="widget_label_status">AFWall+ Schalter</string>
-    <string name="widget_label_settings">AFWall+ Einstellungen</string>
-    <string name="widget_label_settings_old">AFWall+ Einstellungen (alt)</string>
     <!-- Color Picker -->
     <string name="color_pick">Farbe zum Anwenden auswählen</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profile</string>
     <string name="custom_title1">Benutzerdefinierter Name für Standardprofil</string>
-    <string name="toggle_enable">Firewall aktivieren</string>
-    <string name="toggle_disable">Firewall deaktivieren</string>
-    <string name="toggle_default">Standardprofil aktivieren</string>
-    <string name="toggle_profile1">Profil 1 aktivieren</string>
-    <string name="toggle_profile2">Profil 2 aktivieren</string>
-    <string name="toggle_profile3">Profil 3 aktivieren</string>
     <string name="multipleProfiles">Mehrere Profile</string>
     <string name="defaultProfile">Standard</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Deaktivieren</string>
     <string name="apply_color">Auf Farbe zum Anwenden tippen</string>
     <string name="binaries">Binärdateien</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Export</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Profile verwalten</string>
     <string name="manage_profiles_summary">Profile hinzufügen oder entfernen</string>
     <string name="profiles">Profile </string>
-    <string name="widget_prefs_title">Widget positionieren</string>
-    <string name="xTitle">Horizontale Widget-Position</string>
-    <string name="xTitleSummary">Manuelles Festlegen der Widget-Position entlang der X-Achse</string>
-    <string name="xTitleDialog">X-Position festlegen (Zahl)</string>
-    <string name="yTitle">Vertikale Widget-Position</string>
-    <string name="yTitleSummary">Manuelles Festlegen der Widget-Position entlang der Y-Achse</string>
-    <string name="yTitleDialog">Y-Position festlegen (Zahl)</string>
     <string name="permissiondenied_importexport">Keine LESE/SCHREIB-Berechtigung für den Speicher. Bitte für den Export/Import von Regeln erteilen.</string>
     <string name="permissiondenied_asset">Lese-/Schreibberechtigung für den Speicher verweigert. Bitte erlauben Sie den Zugriff für das Kopieren von Binärdateien von AFWall+.</string>
     <string name="log_deletedapp">Gelöschte App</string>

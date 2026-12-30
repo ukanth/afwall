@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Kan ikke deaktivere brannmur. Passordbeskyttet!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall+innstillinger</string>
-    <string name="widget_label_settings_old">AFWall+innstillinger (Gammel)</string>
     <!-- Color Picker -->
     <string name="color_pick">Velg farge å bruke</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profiler</string>
     <string name="custom_title1">Egendefinert navn for standardprofil</string>
-    <string name="toggle_enable">Aktiver brannmur</string>
-    <string name="toggle_disable">Deaktiver brannmur</string>
-    <string name="toggle_default">Aktiver standardprofil</string>
-    <string name="toggle_profile1">Aktiver profil 1</string>
-    <string name="toggle_profile2">Aktiver profil 2</string>
-    <string name="toggle_profile3">Aktiver profil 3</string>
     <string name="multipleProfiles">Flerfoldige profiler</string>
     <string name="defaultProfile">Standard</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Deaktiver</string>
     <string name="apply_color">Velg farge å bruke</string>
     <string name="binaries">Binærfiler</string>
-    <string name="widgets">Miniprogrammer</string>
     <string name="exports">Eksporter</string>
     <string name="imports">Importer</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Behandle profiler</string>
     <string name="manage_profiles_summary">Legg til eller fjern profiler</string>
     <string name="profiles">Profil</string>
-    <string name="widget_prefs_title">Widget positions</string>
-    <string name="xTitle">Widget X position</string>
-    <string name="xTitleSummary">Manual override X position</string>
-    <string name="xTitleDialog">Set X position (number)</string>
-    <string name="yTitle">Widget Y position</string>
-    <string name="yTitleSummary">Manual override Y position</string>
-    <string name="yTitleDialog">Set Y position (number)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Slettet app</string>

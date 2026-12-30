@@ -100,8 +100,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Kan firewall niet uitschakelen. Beveiligd met een wachtwoord!</string>
     <string name="widget_label_status">AFWall+ Switch</string>
-    <string name="widget_label_settings">AFWall+ instellingen</string>
-    <string name="widget_label_settings_old">AFWall+ Instellingen (Oud)</string>
     <!-- Color Picker -->
     <string name="color_pick">Kies kleur om toe te passen</string>
     <!-- Import/Export -->
@@ -129,12 +127,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profielen</string>
     <string name="custom_title1">Aangepaste naam voor standaardprofiel</string>
-    <string name="toggle_enable">Firewall inschakelen</string>
-    <string name="toggle_disable">Firewall uitschakelen</string>
-    <string name="toggle_default">Standaard profiel activeren</string>
-    <string name="toggle_profile1">Activeer Profiel 1</string>
-    <string name="toggle_profile2">Activeer Profiel 2</string>
-    <string name="toggle_profile3">Activeer Profiel 3</string>
     <string name="multipleProfiles">Meerdere profielen</string>
     <string name="defaultProfile">Standaard</string>
     <string name="profile1">Profiel 1</string>
@@ -275,7 +267,6 @@
     <string name="disable">Uitschakelen</string>
     <string name="apply_color">Kies kleur om toe te passen</string>
     <string name="binaries">Binaries</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Exporteren</string>
     <string name="imports">Importeren</string>
     <!-- Donate -->
@@ -315,13 +306,6 @@
     <string name="manage_profiles">Beheer profielen</string>
     <string name="manage_profiles_summary">Profielen toevoegen of verwijderen</string>
     <string name="profiles">Profiel </string>
-    <string name="widget_prefs_title">Widget posities</string>
-    <string name="xTitle">Widget X-positie</string>
-    <string name="xTitleSummary">Handmatig aanpassen X-positie</string>
-    <string name="xTitleDialog">X-Positie (waarde) instellen</string>
-    <string name="yTitle">Widget Y-positie</string>
-    <string name="yTitleSummary">Handmatig aanpassen Y-positie</string>
-    <string name="yTitleDialog">Y-Positie (waarde) instellen</string>
     <string name="permissiondenied_importexport">Lees-/schrijfrechten naar opslag geweigerd. Gelieve toegang te verlenen voor het exporteren/importeren van regels.</string>
     <string name="permissiondenied_asset">Lees-/schrijfrechten naar opslag geweigerd. Gelieve toegang te verlenen voor het kopiëren van AFWALL+ binaries.</string>
     <string name="log_deletedapp">Verwijder App</string>

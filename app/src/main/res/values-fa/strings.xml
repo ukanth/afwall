@@ -99,8 +99,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">دیوار آتش غیرفعال نمی‌شود. با گذرواژه محافظت شده است!</string>
     <string name="widget_label_status">سوئیچ AFWall+</string>
-    <string name="widget_label_settings">تنظیمات AFWall+‎</string>
-    <string name="widget_label_settings_old">تنظیمات AFWall+‎ (قدیمی)</string>
     <!-- Color Picker -->
     <string name="color_pick">انتخاب رنگ برای اعمال</string>
     <!-- Import/Export -->
@@ -128,12 +126,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">نمایه‌‌ها</string>
     <string name="custom_title1">نام سفارشی برای نمایه پیش‌فرض</string>
-    <string name="toggle_enable">فعال‌سازی فایروال</string>
-    <string name="toggle_disable">غیرفعال‌سازی فایروال</string>
-    <string name="toggle_default">فعال‌سازی نمایه پیش‌فرض</string>
-    <string name="toggle_profile1">فعال کردن پروفایل 1</string>
-    <string name="toggle_profile2">فعال کردن پروفایل 2</string>
-    <string name="toggle_profile3">فعال کردن پروفایل 3</string>
     <string name="multipleProfiles">چند پروفایلی</string>
     <string name="defaultProfile">پیشفرض</string>
     <string name="profile1">نمایه ۱</string>
@@ -278,7 +270,6 @@ S-OFF پیکربندی شوند.</string>
     <string name="disable">غیرفعالسازی</string>
     <string name="apply_color">انتخاب رنگ برای اعمال</string>
     <string name="binaries">باینری</string>
-    <string name="widgets">ﻭﻳﺪﺟﺖ ﻫﺎ</string>
     <string name="exports">استخراج</string>
     <string name="imports">واردکردن</string>
     <!-- Donate -->
@@ -319,13 +310,6 @@ S-OFF پیکربندی شوند.</string>
     <string name="manage_profiles">مدیریت نمایه‌ها</string>
     <string name="manage_profiles_summary">افزودن یا حذف نمایه‌ها</string>
     <string name="profiles">نمایه </string>
-    <string name="widget_prefs_title">موقعیت‌های ویدجت</string>
-    <string name="xTitle">موقعیت افقی ویجت</string>
-    <string name="xTitleSummary">تنظیم دستی موقعیت افقی</string>
-    <string name="xTitleDialog">تنظیم موقعیت افقی (شماره)</string>
-    <string name="yTitle">موقعیت عمودی ویجت</string>
-    <string name="yTitleSummary">تنظیم دستی موقعیت عمودی</string>
-    <string name="yTitleDialog">تنظیم موقعیت عمودی (شماره)</string>
     <string name="permissiondenied_importexport">دستور خواندن/نوشتن برای حافظه رد شد. لطفا درخواست رو قبول کنید تا دستورها رو بتونید صادر/وارد کنید.</string>
     <string name="permissiondenied_asset">دستور خواندن/نوشتن برای حافظه رد شد. لطفا درخواست رو قبول کنید تا باینری های AFWALL+ را کپی کنید.</string>
     <string name="log_deletedapp">برنامه حذف شده</string>

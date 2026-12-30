@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Αδύνατη η απενεργοποίηση του τείχους. Έχει οριστεί κωδικός!</string>
     <string name="widget_label_status">Ενεργοποίηση/Απενεργοποίηση AFWall+</string>
-    <string name="widget_label_settings">Ρυθμίσεις AFWall+</string>
-    <string name="widget_label_settings_old">Ρυθμίσεις AFWall+ (Παλιό)</string>
     <!-- Color Picker -->
     <string name="color_pick">Επιλέξτετο χρώμα για να εφαρμοστεί</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Προφίλ</string>
     <string name="custom_title1">Προσαρμοσμένο όνομα για το προεπιλεγμένο προφίλ</string>
-    <string name="toggle_enable">Ενεργοποίηση του τείχους</string>
-    <string name="toggle_disable">Απενεργοποίηση του τείχους</string>
-    <string name="toggle_default">Ενεργοποίηση προεπιλεγμένου προφίλ</string>
-    <string name="toggle_profile1">Ενεργοποίηση προφίλ 1</string>
-    <string name="toggle_profile2">Ενεργοποίηση προφίλ 2</string>
-    <string name="toggle_profile3">Ενεργοποίηση προφίλ 3</string>
     <string name="multipleProfiles">Πολλαπλά προφίλ</string>
     <string name="defaultProfile">Προεπιλογή</string>
     <string name="profile1">Προφίλ 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Απενεργοποίηση</string>
     <string name="apply_color">Επιλέξτε το χρώμα για να εφαρμοστεί</string>
     <string name="binaries">Εκτελέσιμα</string>
-    <string name="widgets">Γραφικά στοιχεία</string>
     <string name="exports">Εξαγωγή</string>
     <string name="imports">Εισαγωγή</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Διαχείριση προφίλ</string>
     <string name="manage_profiles_summary">Προσθήκη ή κατάργηση προφίλ</string>
     <string name="profiles">Προφίλ </string>
-    <string name="widget_prefs_title">Θέσεις γραφικού στοιχείου (widget)</string>
-    <string name="xTitle">Θέση Χ γραφικού στοιχείου (widget)</string>
-    <string name="xTitleSummary">Χειροκίνητη παράκαμψη X θέσης</string>
-    <string name="xTitleDialog">Ορίστε θέση Χ (αριθμός)</string>
-    <string name="yTitle">Θέση Υ γραφικού στοιχείου (widget)</string>
-    <string name="yTitleSummary">Χειροκίνητη παράκαμψη Υ θέσης</string>
-    <string name="yTitleDialog">Ορίστε θέση Υ (αριθμός)</string>
     <string name="permissiondenied_importexport">ΑΝΑΓΝΩΣΗ/ΕΓΓΡΑΦΗ η άδεια αποθήκευσης απορρίπτεται. Παρακαλούμε να παραχωρήσετε πρόσβαση για τους κανόνες εξαγωγής/εισαγωγής.</string>
     <string name="permissiondenied_asset">ΑΝΑΓΝΩΣΗ/ΕΓΓΡΑΦΗ έγινε άρνηση πρόσβασης στον αποθηκευτικό χώρο. Παρακαλούμε να επιτρέψετε την αντιγραφή των δυαδικών αρχείων AFWAll+.</string>
     <string name="log_deletedapp">Διαγραμμένες εφαρμογές</string>

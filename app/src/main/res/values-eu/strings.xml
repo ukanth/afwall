@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Ezin da suebakia ezgaitu - Pasahitzez babestua!</string>
     <string name="widget_label_status">AFWall+ txandakatzea</string>
-    <string name="widget_label_settings">AFWall+ Ezarpenak</string>
-    <string name="widget_label_settings_old">AFWall+ Ezarpenak (zaharra)</string>
     <!-- Color Picker -->
     <string name="color_pick">Hautatu kolorea aplikatzeko</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profilak</string>
     <string name="custom_title1">Lehenetsitako profilaren izen pertsonalizatua</string>
-    <string name="toggle_enable">Gaitu suebakia</string>
-    <string name="toggle_disable">Ezgaitu suebakia</string>
-    <string name="toggle_default">Aktibatu lehenetsitako profila</string>
-    <string name="toggle_profile1">Aktibatu 1. profila</string>
-    <string name="toggle_profile2">Aktibatu 2. profila</string>
-    <string name="toggle_profile3">Aktibatu 3. profila</string>
     <string name="multipleProfiles">Hainbat profil</string>
     <string name="defaultProfile">Lehenetsia</string>
     <string name="profile1">1 profila</string>
@@ -272,7 +264,6 @@
     <string name="disable">Ezgaitu</string>
     <string name="apply_color">Hautatu kolorea aplikatzeko</string>
     <string name="binaries">Bitarrak</string>
-    <string name="widgets">Trepetak</string>
     <string name="exports">Esportatu</string>
     <string name="imports">Inportatu</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Kudeatu profilak</string>
     <string name="manage_profiles_summary">Gehitu edo kendu profilak</string>
     <string name="profiles">Profila </string>
-    <string name="widget_prefs_title">Trepetaren koordenatuak</string>
-    <string name="xTitle">Trepetaren X koordenatua</string>
-    <string name="xTitleSummary">Eskuz gainidatzi X koordenatua</string>
-    <string name="xTitleDialog">Ezarri X koordenatua (zenbakia)</string>
-    <string name="yTitle">Trepetaren Y koordenatua</string>
-    <string name="yTitleSummary">Eskuz gainidatzi Y koordenatua</string>
-    <string name="yTitleDialog">Ezarri Y koordenatua (zenbakia)</string>
     <string name="permissiondenied_importexport">IRAKURKETA/IDAZKETA biltegiratzeko baimena ukatua. Mesedez eman arauak esportatzeko/inportatzeko sarbidea.</string>
     <string name="permissiondenied_asset">IRAKURKETA/IDAZKETA biltegiratzeko baimena ukatua. Mesedez eman AFWall+ bitarrak kopiatzeko sarbidea.</string>
     <string name="log_deletedapp">Ezabatutako aplikazioa</string>

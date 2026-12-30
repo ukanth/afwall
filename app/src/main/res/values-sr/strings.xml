@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Не могу да искључим ватробран. Заштићен је лозинком!</string>
     <string name="widget_label_status">Мењај стање</string>
-    <string name="widget_label_settings">Поставке</string>
-    <string name="widget_label_settings_old">AFWall+ поставке (старо)</string>
     <!-- Color Picker -->
     <string name="color_pick">Изаберите боју да би је применили</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Профили</string>
     <string name="custom_title1">Посебно име за подразумевани профил</string>
-    <string name="toggle_enable">Укључи ватробран</string>
-    <string name="toggle_disable">Искључи ватробран</string>
-    <string name="toggle_default">Активирај подразумевани профил</string>
-    <string name="toggle_profile1">Активирај профил 1</string>
-    <string name="toggle_profile2">Активирај профил 2</string>
-    <string name="toggle_profile3">Активирај профил 3</string>
     <string name="multipleProfiles">Вишеструки профили</string>
     <string name="defaultProfile">Подразумевано</string>
     <string name="profile1">Профил 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Искључи</string>
     <string name="apply_color">Изаберите боју да би је применили</string>
     <string name="binaries">Програми</string>
-    <string name="widgets">Виџети</string>
     <string name="exports">Извоз</string>
     <string name="imports">Увоз</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Управљање профилима</string>
     <string name="manage_profiles_summary">Додај или уклони профиле</string>
     <string name="profiles">Профил </string>
-    <string name="widget_prefs_title">Позиција виџета</string>
-    <string name="xTitle">X позиција виџета</string>
-    <string name="xTitleSummary">Ручно постављање X позиције</string>
-    <string name="xTitleDialog">Постави X позицију (број)</string>
-    <string name="yTitle">Y позиција виџета</string>
-    <string name="yTitleSummary">Ручно постављање Y позиције</string>
-    <string name="yTitleDialog">Поставка Y позиције (број)</string>
     <string name="permissiondenied_importexport">Дозвола за читање/писање је одбијена. Омогућите приступ ради извоза/увоза правила.</string>
     <string name="permissiondenied_asset">Дозвола за читање/писање је одбијена. Омогућите приступ ради копирања потребних програма.</string>
     <string name="log_deletedapp">Обрисана апликација</string>

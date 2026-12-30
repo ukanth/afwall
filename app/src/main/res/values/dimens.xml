@@ -9,4 +9,7 @@
 
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
+
+    <dimen name="panel_icon_size">32dp</dimen>
+    <dimen name="panel_row_height">48dp</dimen>
 </resources>

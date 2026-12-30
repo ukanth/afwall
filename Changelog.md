@@ -5,12 +5,18 @@ AFWall+ v5.2.0
 
     Added: Security - "Ask again after" (1 to 5 minutes away from AFWall+); the lock is also asked after the screen turns off
     Added: Security - "Block screenshots" option; with a lock set, AFWall+ is hidden in the recent apps list (Android 13+)
+    Added: Quick settings - Profile tile (shows the active profile, tap to switch)
+    Improved: Quick settings - "Confirm AFWall+ disable" is now a second tap on the tile instead of a dialog; the tile shows On/Off with the profile and when rules are being applied; long press opens AFWall+
+    Improved: Widget and quick settings tile - with an app lock set, disabling asks only for the lock, not for a confirmation as well
     Improved: Security - the lock password is stored as a salted hash (older ones are converted at the next unlock), and repeated wrong passwords or patterns have to wait
     Improved: Security - nothing is shown behind the lock screen any more
     Changed: Security - the fingerprint lock asks for the phone's PIN, pattern or password when fingerprints can't be used, instead of turning itself off
     Changed: Security - without a screen lock on the phone, the fingerprint and device locks leave AFWall+ open, and work again once there is one
     Fixed: Security - cancelling the pattern or device lock left the log and the rules open (from the app shortcuts)
     Fixed: Security - an empty password was accepted; changing or cancelling the lock type could leave AFWall+ without a lock
+    Changed: Widgets - the two "AFWall+ Settings" widgets are now "AFWall+ Panel": they show if the firewall is on and the active profile; a tap opens a panel with the firewall switch and all profiles (replaces the round menu and the button list; placed widgets keep working)
+    Changed: Widgets - removed the widget position settings, no longer needed; the widgets scale when resized
+    Fixed: Quick settings tile - tapped on the lock screen, the confirmation or app lock could fail to appear after unlocking (Android 16)
     Fixed: Blocked apps could use mobile data during USB tethering with Tether control on
 
 AFWall+ v5.1.0

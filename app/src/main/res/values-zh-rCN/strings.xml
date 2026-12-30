@@ -98,8 +98,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">禁用防火墙失败。有密码保护！</string>
     <string name="widget_label_status">AFWall+ 切换开关</string>
-    <string name="widget_label_settings">AFWall+ 设置</string>
-    <string name="widget_label_settings_old">AFWall+ 设置 (旧版)</string>
     <!-- Color Picker -->
     <string name="color_pick">点击颜色以应用</string>
     <!-- Import/Export -->
@@ -127,12 +125,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">配置文件</string>
     <string name="custom_title1">自定义默认配置名称</string>
-    <string name="toggle_enable">启用防火墙</string>
-    <string name="toggle_disable">禁用防火墙</string>
-    <string name="toggle_default">激活默认配置文件</string>
-    <string name="toggle_profile1">激活配置1</string>
-    <string name="toggle_profile2">激活配置2</string>
-    <string name="toggle_profile3">激活配置3</string>
     <string name="multipleProfiles">多个配置文件</string>
     <string name="defaultProfile">默认</string>
     <string name="profile1">配置文件 1</string>
@@ -273,7 +265,6 @@
     <string name="disable">禁用</string>
     <string name="apply_color">点击颜色以应用</string>
     <string name="binaries">二进制文件</string>
-    <string name="widgets">小部件</string>
     <string name="exports">导出</string>
     <string name="imports">导入</string>
     <!-- Donate -->
@@ -313,13 +304,6 @@
     <string name="manage_profiles">管理配置文件</string>
     <string name="manage_profiles_summary">添加或移除配置文件</string>
     <string name="profiles">配置文件 </string>
-    <string name="widget_prefs_title">小部件位置</string>
-    <string name="xTitle">小部件 X 轴位置</string>
-    <string name="xTitleSummary">手动设置 X 轴位置</string>
-    <string name="xTitleDialog">设置 X 位置（数字）</string>
-    <string name="yTitle">小部件 Y 轴位置</string>
-    <string name="yTitleSummary">手动设置 Y 轴位置</string>
-    <string name="yTitleDialog">设置 Y 轴位置 (数字)</string>
     <string name="permissiondenied_importexport">读/写权限被拒绝。请授予导出/导入规则的访问权限。</string>
     <string name="permissiondenied_asset">读/写存储权限遭拒。请授予权限以复制 AFWall+ 二进制文件。</string>
     <string name="log_deletedapp">已删除的应用程序</string>

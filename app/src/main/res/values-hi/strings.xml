@@ -98,8 +98,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">फ़ायरवॉल अक्षम नहीं कर सकता । पासवर्ड सुरक्षित!</string>
     <string name="widget_label_status">AFWall+ टॉगल करें</string>
-    <string name="widget_label_settings">AFWall + सेटिंग्स</string>
-    <string name="widget_label_settings_old">AFWall + सेटिंग्स (पुराने)</string>
     <!-- Color Picker -->
     <string name="color_pick">लागू करने के लिए रंग का चयन करें</string>
     <!-- Import/Export -->
@@ -127,12 +125,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">प्रोफाइल्स</string>
     <string name="custom_title1">डिफ़ॉल्ट प्रोफ़ाइल के लिए कस्टम नाम</string>
-    <string name="toggle_enable">फ़ायरवॉल सक्षम करें</string>
-    <string name="toggle_disable">फ़ायरवॉल अक्षम करें</string>
-    <string name="toggle_default">डिफ़ॉल्ट प्रोफ़ाइल सक्रिय करें</string>
-    <string name="toggle_profile1">प्रोफ़ाइल 1 सक्रिय करें</string>
-    <string name="toggle_profile2">प्रोफ़ाइल 2 सक्रिय करें</string>
-    <string name="toggle_profile3">प्रोफ़ाइल 3 सक्रिय करें</string>
     <string name="multipleProfiles">एकाधिक प्रोफ़ाइल</string>
     <string name="defaultProfile">डिफ़ॉल्ट</string>
     <string name="profile1">प्रोफ़ाइल 1</string>
@@ -273,7 +265,6 @@
     <string name="disable">Disable</string>
     <string name="apply_color">Select color to apply</string>
     <string name="binaries">Binaries</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Export</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -313,13 +304,6 @@
     <string name="manage_profiles">Manage profiles</string>
     <string name="manage_profiles_summary">Add or remove profiles</string>
     <string name="profiles">Profile </string>
-    <string name="widget_prefs_title">Widget positions</string>
-    <string name="xTitle">Widget X position</string>
-    <string name="xTitleSummary">Manual override X position</string>
-    <string name="xTitleDialog">Set X position (number)</string>
-    <string name="yTitle">Widget Y position</string>
-    <string name="yTitleSummary">Manual override Y position</string>
-    <string name="yTitleDialog">Set Y position (number)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

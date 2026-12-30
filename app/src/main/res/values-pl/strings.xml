@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Nie można wyłączyć zapory. Blokada hasłem!</string>
     <string name="widget_label_status">Ukryj AFWall+</string>
-    <string name="widget_label_settings">Ustawienia AFWall+</string>
-    <string name="widget_label_settings_old">Ustawienia AFWall+ (Stare)</string>
     <!-- Color Picker -->
     <string name="color_pick">Wybierz kolor do zastosowania</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profile</string>
     <string name="custom_title1">Zmiana nazwy domyślnego profilu</string>
-    <string name="toggle_enable">Włącz zaporę</string>
-    <string name="toggle_disable">Wyłącz zaporę</string>
-    <string name="toggle_default">Aktywuj profil domyślny</string>
-    <string name="toggle_profile1">Aktywuj profil 1</string>
-    <string name="toggle_profile2">Aktywuj profil 2</string>
-    <string name="toggle_profile3">Aktywuj profil 3</string>
     <string name="multipleProfiles">Wiele profili</string>
     <string name="defaultProfile">Domyślny</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Wyłącz</string>
     <string name="apply_color">Wybierz kolor</string>
     <string name="binaries">Pliki wykonywalne</string>
-    <string name="widgets">Widżety</string>
     <string name="exports">Eksport</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Zarządzaj profilami</string>
     <string name="manage_profiles_summary">Dodaj lub usuń profile</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Pozycja widgetu</string>
-    <string name="xTitle">Pozycja X widgetu</string>
-    <string name="xTitleSummary">Ręcznie nadpisz pozycję X</string>
-    <string name="xTitleDialog">Ustaw pozycję X (liczba)</string>
-    <string name="yTitle">Pozycja Y widgetu</string>
-    <string name="yTitleSummary">Ręcznie nadpisz pozycję Y</string>
-    <string name="yTitleDialog">Ustaw pozycję Y (liczba)</string>
     <string name="permissiondenied_importexport">Odmowa dostępu do uprawnień Odczytu/Zapisu. Proszę przyznać dostęp do reguł eksportowania/importowania.</string>
     <string name="permissiondenied_asset">Odmowa dostępu do uprawnień Odczytu/Zapisu. Proszę przyznać dostęp do kopiowania plików binarnych AFWAll+.</string>
     <string name="log_deletedapp">Usunięte aplikację</string>

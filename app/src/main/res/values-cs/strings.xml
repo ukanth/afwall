@@ -98,8 +98,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Nelze zakázat bránu firewall. Chráněno heslem!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall + nastavení</string>
-    <string name="widget_label_settings_old">AFWall+ nastavení (staré)</string>
     <!-- Color Picker -->
     <string name="color_pick">Vyberte barvu k použití</string>
     <!-- Import/Export -->
@@ -127,12 +125,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profily</string>
     <string name="custom_title1">Vlastní název pro výchozí profil</string>
-    <string name="toggle_enable">Zapnout firewall</string>
-    <string name="toggle_disable">Vypnout firewall</string>
-    <string name="toggle_default">Aktivovat výchozí profil</string>
-    <string name="toggle_profile1">Aktivovat Profil 1</string>
-    <string name="toggle_profile2">Aktivovat Profil 2</string>
-    <string name="toggle_profile3">Aktivovat Profil 3</string>
     <string name="multipleProfiles">Více profilů</string>
     <string name="defaultProfile">Výchozí</string>
     <string name="profile1">Profil 1</string>
@@ -273,7 +265,6 @@
     <string name="disable">Zakázat</string>
     <string name="apply_color">Vyberte barvu k použití</string>
     <string name="binaries">Binární</string>
-    <string name="widgets">Widgety</string>
     <string name="exports">Export</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -313,13 +304,6 @@
     <string name="manage_profiles">Správa profilů</string>
     <string name="manage_profiles_summary">Přidat nebo odebrat profily</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Pozice widgetu</string>
-    <string name="xTitle">Pozice X widgetu</string>
-    <string name="xTitleSummary">Ruční ovládání pozice X</string>
-    <string name="xTitleDialog">Nastavit pozici X (číslo)</string>
-    <string name="yTitle">Pozice Y widgetu</string>
-    <string name="yTitleSummary">Ruční ovládání pozice Y</string>
-    <string name="yTitleDialog">Nastavit pozici Y (číslo)</string>
     <string name="permissiondenied_importexport">Oprávnění ke ČTENÍ/ZÁPISU úložistě odmítnuto. Prosím povolte přístup pro pravidla exportu/importu.</string>
     <string name="permissiondenied_asset">Oprávnění ke ČTENÍ/ZÁPISU úložistě odmítnuto. Prosím povolte přístup pro kopírování binárních souborů AFWAII+.</string>
     <string name="log_deletedapp">Odstraněná aplikace</string>

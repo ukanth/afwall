@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Nie je možné vypnúť firewall - chránené heslom!</string>
     <string name="widget_label_status">AFWall + prepínač</string>
-    <string name="widget_label_settings">AFWall+ Nastavenia</string>
-    <string name="widget_label_settings_old">AFWall+ Nastavenia (staré)</string>
     <!-- Color Picker -->
     <string name="color_pick">Vyberte farbu, ktorú chcete použiť</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profily</string>
     <string name="custom_title1">Vlastný názov pre Predvolený Profil</string>
-    <string name="toggle_enable">Zapnúť Firewall</string>
-    <string name="toggle_disable">Vypnúť Firewall</string>
-    <string name="toggle_default">Aktivovať predvolený profil</string>
-    <string name="toggle_profile1">Aktivovať Profil 1</string>
-    <string name="toggle_profile2">Aktivovať Profil 2</string>
-    <string name="toggle_profile3">Aktivovať Profil 3</string>
     <string name="multipleProfiles">Viac profilov</string>
     <string name="defaultProfile">Predvolený</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Vypnúť</string>
     <string name="apply_color">Vyberte farbu, ktorú chcete použiť</string>
     <string name="binaries">Binárne súbory</string>
-    <string name="widgets">Miniaplikácie</string>
     <string name="exports">Export</string>
     <string name="imports">Import</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Spravovať profily</string>
     <string name="manage_profiles_summary">Pridať alebo odstrániť profily</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Pozície miniaplikácie</string>
-    <string name="xTitle">Pozícia X</string>
-    <string name="xTitleSummary">Manuálne prepísať pozíciu X</string>
-    <string name="xTitleDialog">Nastaviť pozíciu X (číslo)</string>
-    <string name="yTitle">Pozícia Y</string>
-    <string name="yTitleSummary">Manuálne prepísať pozíciu Y</string>
-    <string name="yTitleDialog">Nastaviť pozíciu Y (číslo)</string>
     <string name="permissiondenied_importexport">Povolenie čítať a zapisovať do úložiska bolo odmietnuté. Prosím udeliť prístup pre export a import pravidiel.</string>
     <string name="permissiondenied_asset">Povolenie čítať a zapisovať do úložiska bolo odmietnuté. Prosím udeliť prístup pre kopírovanie AFWAll + binárnych súborov.</string>
     <string name="log_deletedapp">Odstránené aplikácie</string>

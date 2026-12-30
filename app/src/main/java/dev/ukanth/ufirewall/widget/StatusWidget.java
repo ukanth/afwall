@@ -93,7 +93,9 @@ public class StatusWidget extends AppWidgetProvider {
 
     private static void show(Context context, AppWidgetManager manager, int[] widgetIds, int iconId) {
         final RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.onoff_widget);
-        views.setInt(R.id.widgetCanvas, "setBackgroundResource", iconId);
+        views.setImageViewResource(R.id.widgetCanvas, iconId);
+        views.setContentDescription(R.id.widgetCanvas,
+                context.getString(Api.isEnabled(context) ? R.string.active : R.string.inactive));
         final PendingIntent intent = PendingIntent.getActivity(context, 0, WidgetActionActivity.toggleIntent(context),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         views.setOnClickPendingIntent(R.id.widgetCanvas, intent);

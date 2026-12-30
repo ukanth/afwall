@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Не вдалося вимкнути брандмауер - захищено паролем!</string>
     <string name="widget_label_status">Перемикач режимів роботи AFWall+</string>
-    <string name="widget_label_settings">Налаштування AFWall+</string>
-    <string name="widget_label_settings_old">Налаштування AFWall+ (Старі)</string>
     <!-- Color Picker -->
     <string name="color_pick">Вибір кольору</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Профілі</string>
     <string name="custom_title1">Власне ім\'я для типового профілю</string>
-    <string name="toggle_enable">Увімкнути мережевий екран</string>
-    <string name="toggle_disable">Вимкнути мережевий екран</string>
-    <string name="toggle_default">Активувати типовий профіль</string>
-    <string name="toggle_profile1">Активувати профіль 1</string>
-    <string name="toggle_profile2">Активувати профіль 2</string>
-    <string name="toggle_profile3">Активувати профіль 3</string>
     <string name="multipleProfiles">Декілька профілів</string>
     <string name="defaultProfile">Типовий</string>
     <string name="profile1">Профіль 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Вимкнути</string>
     <string name="apply_color">Вибір кольору</string>
     <string name="binaries">Двійкові файли</string>
-    <string name="widgets">Віджети</string>
     <string name="exports">Експортувати</string>
     <string name="imports">Імпортувати</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Керування профілями</string>
     <string name="manage_profiles_summary">Додавання або вилучення профілів</string>
     <string name="profiles">Профіль </string>
-    <string name="widget_prefs_title">Розташування віджету</string>
-    <string name="xTitle">Позиція віджету по X</string>
-    <string name="xTitleSummary">Перевизначити позицію X вручну</string>
-    <string name="xTitleDialog">Встановити положення по осі X (число)</string>
-    <string name="yTitle">Позиція віджету по Y</string>
-    <string name="yTitleSummary">Перевизначити позицію Y вручну</string>
-    <string name="yTitleDialog">Задати позицію по Y (число)</string>
     <string name="permissiondenied_importexport">Відсутній дозвіл на зчитування/запис у сховище. Надайте доступ для експорту/імпорту правил.</string>
     <string name="permissiondenied_asset">Заборонено зчитування/запис у памʼять. Надайте доступ для копіювання файлів AFWAll+.</string>
     <string name="log_deletedapp">Видалені застосунки</string>

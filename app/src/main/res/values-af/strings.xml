@@ -71,7 +71,6 @@
   <string name="remove_initd">Successfully removed startup script</string>
   <string name="widget_disable_fail">Cannot disable firewall - password defined!</string>
   <string name="widget_label_status">AFWall+ Toggle/Status</string>
-  <string name="widget_label_settings">AFWall+ Settings</string>
   <string name="color_pick">Press on Color to apply</string>
   <string name="export_rules">Export Rules</string>
   <string name="import_rules">Import Rules</string>
@@ -90,12 +89,6 @@
   <string name="refresh">Refresh</string>
   <string name="mp_prefs_title">Multiple Profile Preferences</string>
   <string name="custom_title1">Custom name for Default Profile</string>
-  <string name="toggle_enable">Enable Firewall</string>
-  <string name="toggle_disable">Disable Firewall</string>
-  <string name="toggle_default">Activate Default Profile</string>
-  <string name="toggle_profile1">Activate Profile 1</string>
-  <string name="toggle_profile2">Activate Profile 2</string>
-  <string name="toggle_profile3">Activate Profile 3</string>
   <string name="multipleProfiles">Multiple Profiles</string>
   <string name="defaultProfile">Default</string>
   <string name="profile1">Profile1</string>

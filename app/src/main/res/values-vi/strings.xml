@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Không thể tắt tường lửa. Khoá bằng mật khẩu!</string>
     <string name="widget_label_status">Bật/Tắt AFWall+</string>
-    <string name="widget_label_settings">Thiết lập AFWall+</string>
-    <string name="widget_label_settings_old">Thiết lập AFWall+ (cũ)</string>
     <!-- Color Picker -->
     <string name="color_pick">Chọn màu để áp dụng</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Cấu hình</string>
     <string name="custom_title1">Đặt tên cho Cấu hình mặc định</string>
-    <string name="toggle_enable">Bật tường lửa</string>
-    <string name="toggle_disable">Tắt tường lửa</string>
-    <string name="toggle_default">Kích hoạt cấu hình mặc định</string>
-    <string name="toggle_profile1">Kích hoạt Cấu hình 1</string>
-    <string name="toggle_profile2">Kích hoạt Cấu hình 2</string>
-    <string name="toggle_profile3">Kích hoạt Cấu hình 3</string>
     <string name="multipleProfiles">Nhiều cấu hình</string>
     <string name="defaultProfile">Mặc định</string>
     <string name="profile1">Cấu hình 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Tắt</string>
     <string name="apply_color">Chọn màu để áp dụng</string>
     <string name="binaries">Tập tin nhị phân</string>
-    <string name="widgets">Widget</string>
     <string name="exports">Xuất </string>
     <string name="imports">Nhập </string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Quản lý cấu hình</string>
     <string name="manage_profiles_summary">Tạo và xoá cấu hình</string>
     <string name="profiles">Cấu hình </string>
-    <string name="widget_prefs_title">Vị trí widget</string>
-    <string name="xTitle">Vị trí ngang</string>
-    <string name="xTitleSummary">Tự đặt vị trí ngang</string>
-    <string name="xTitleDialog">Đặt vị trí ngang (số)</string>
-    <string name="yTitle">Vị trí dọc widget</string>
-    <string name="yTitleSummary">Tự đặt vị trí dọc</string>
-    <string name="yTitleDialog">Đặt vị trí dọc (số)</string>
     <string name="permissiondenied_importexport">Quyền GHI/ĐỌC dữ liệu bị từ chối. Hãy cấp quyền để xuất/nhập bộ quy tắc.</string>
     <string name="permissiondenied_asset">Quyền GHI/ĐỌC dữ liệu bị từ chối. Hãy cấp quyền để chép dữ liệu cho AFWall+.</string>
     <string name="log_deletedapp">Ứng dụng đã xóa</string>

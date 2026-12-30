@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Não foi possível desativar o firewall. Protegido por senha!</string>
     <string name="widget_label_status">Ativar/Desativar AFWall+</string>
-    <string name="widget_label_settings">Configurações do AFWall+</string>
-    <string name="widget_label_settings_old">Configurações do AFWall+(Antigas)</string>
     <!-- Color Picker -->
     <string name="color_pick">Selecione uma cor para aplicar</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Perfis</string>
     <string name="custom_title1">Nome personalizado para o Perfil Padrão</string>
-    <string name="toggle_enable">Ativar firewall</string>
-    <string name="toggle_disable">Desativar firewall</string>
-    <string name="toggle_default">Ativar perfil padrão</string>
-    <string name="toggle_profile1">Ativar Perfil 1</string>
-    <string name="toggle_profile2">Ativar Perfil 2</string>
-    <string name="toggle_profile3">Ativar Perfil 3</string>
     <string name="multipleProfiles">Múltiplos perfis</string>
     <string name="defaultProfile">Padrão</string>
     <string name="profile1">Perfil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Desativar</string>
     <string name="apply_color">Selecione uma cor para aplicar</string>
     <string name="binaries">Binários</string>
-    <string name="widgets">Widgets</string>
     <string name="exports">Exportar</string>
     <string name="imports">Importar</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Gerenciar perfis</string>
     <string name="manage_profiles_summary">Adicionar ou remover perfis</string>
     <string name="profiles">Perfil </string>
-    <string name="widget_prefs_title">Posição dos Widgets</string>
-    <string name="xTitle">Posição do Widget no eixo X</string>
-    <string name="xTitleSummary">Sobrescrever manualmente o posicionamento em X</string>
-    <string name="xTitleDialog">Defina a posição em X (número)</string>
-    <string name="yTitle">Posição do Widget no eixo Y</string>
-    <string name="yTitleSummary">Sobrescrever manualmente o posicionamento em Y</string>
-    <string name="yTitleDialog">Defina a Posição em Y (Número)</string>
     <string name="permissiondenied_importexport">Permissão de Leitura/Escritas negadas. Por favor garanta o acesso para exportar/importar as regras</string>
     <string name="permissiondenied_asset">Permissão de Leitura/Escritas negadas. Por favor garanta o acesso para exportar/importar os binarios.</string>
     <string name="log_deletedapp">Apague o aplicativo</string>

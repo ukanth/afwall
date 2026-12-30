@@ -45,6 +45,8 @@ public final class BackupCodec {
             "ipurchaseddonatekey", "profilesmigrated", "plusprofiles",
             // device-specific bookkeeping (AppLanguage, LogHistory)
             "localeMigrated", "logHistoryMaintained",
+            // screen position of the widget menu of older versions
+            "widgetX", "widgetY",
             // Tasker: whether unsigned actions are accepted is decided per install, so a reinstall
             // plus restore doesn't bring it back on (the signing keys are in the Keystore anyway)
             "taskerAcceptUnsigned", "taskerUnsignedSeen", "taskerResaveShown"));
@@ -54,7 +56,7 @@ public final class BackupCodec {
     private static final Set<String> V1_LONG_KEYS = new HashSet<>(Arrays.asList("multiUserId"));
     // and these are strings even when they look like numbers
     private static final Set<String> V1_STRING_KEYS = new HashSet<>(Arrays.asList(
-            "patternMax", "widgetX", "widgetY", "notification_priority", "default", "profile1", "profile2",
+            "patternMax", "notification_priority", "default", "profile1", "profile2",
             "profile3", "BlockMode", "CustomScript", "CustomScript2"));
 
     /**

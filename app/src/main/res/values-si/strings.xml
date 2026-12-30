@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">ෆයර්වෝල් අක්‍රිය කළ නොහැක. මුරපදය ආරක්ෂිතයි!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall+ සැකසුම්</string>
-    <string name="widget_label_settings_old">AFWall+ සැකසුම් (පරණ)</string>
     <!-- Color Picker -->
     <string name="color_pick">යෙදීමට පාටක් තෝරන්න</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">පැතිකඩ</string>
     <string name="custom_title1">පෙරනිමි පැතිකඩ සඳහා අභිරුචි නම</string>
-    <string name="toggle_enable">ගිනි පවුර සක්රිය කරන්න</string>
-    <string name="toggle_disable">ගිනි පවුර අක්රිය කරන්න</string>
-    <string name="toggle_default">පෙරනිමි පැතිකඩ සක්රිය කරන්න</string>
-    <string name="toggle_profile1">පැතිකඩ 1 සක්රිය කරන්න</string>
-    <string name="toggle_profile2">පැතිකඩ 2 සක්රිය කරන්න</string>
-    <string name="toggle_profile3">පැතිකඩ 3 සක්රිය කරන්න</string>
     <string name="multipleProfiles">බහු පැතිකඩ</string>
     <string name="defaultProfile">පෙරනිමි</string>
     <string name="profile1">පැතිකඩ 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">අබල කරන්න</string>
     <string name="apply_color">අයදුම් කිරීමට වර්ණය තෝරන්න</string>
     <string name="binaries">ද්විමය</string>
-    <string name="widgets">විජට්</string>
     <string name="exports">අපනයන</string>
     <string name="imports">ආනයන</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">පැතිකඩ කළමනාකරණය</string>
     <string name="manage_profiles_summary">පැතිකඩ එකතු කිරීම හෝ ඉවත් කිරීම</string>
     <string name="profiles">පැතිකඩ </string>
-    <string name="widget_prefs_title">විජට් තනතුරු</string>
-    <string name="xTitle">විජට් X ස්ථානය</string>
-    <string name="xTitleSummary">අතින් අතික්‍රමණය X ස්ථානය</string>
-    <string name="xTitleDialog">X ස්ථානය සකසන්න (අංකය)</string>
-    <string name="yTitle">Widget Y ස්ථානය</string>
-    <string name="yTitleSummary">Y ස්ථානය අතින් අභිබවා යන්න</string>
-    <string name="yTitleDialog">Y ස්ථානය සකසන්න (අංකය)</string>
     <string name="permissiondenied_importexport">ගබඩා කිරීමට කියවීමට/ලිවීමට අවසරය ප්‍රතික්ෂේප කර ඇත. කරුණාකර අපනයන/ආනයන නීති සඳහා ප්‍රවේශය ලබා දෙන්න.</string>
     <string name="permissiondenied_asset">ගබඩා කිරීමට කියවීමට/ලිවීමට අවසරය ප්‍රතික්ෂේප කර ඇත. කරුණාකර AFWAll+ ද්විමය පිටපත් කිරීම සඳහා ප්‍රවේශය ලබා දෙන්න.</string>
     <string name="log_deletedapp">මකා දැමූ යෙදුම</string>

@@ -98,8 +98,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Невозможно отключить брандмауэр. Защита паролем!</string>
     <string name="widget_label_status">Переключение AFWall+</string>
-    <string name="widget_label_settings">Настройки AFWall+</string>
-    <string name="widget_label_settings_old">Настройки AFWall+ (старые)</string>
     <!-- Color Picker -->
     <string name="color_pick">Выберите цвет</string>
     <!-- Import/Export -->
@@ -127,12 +125,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Профили</string>
     <string name="custom_title1">Задать имя для профиля по умолчанию</string>
-    <string name="toggle_enable">Включить брандмауэр</string>
-    <string name="toggle_disable">Отключить брандмауэр</string>
-    <string name="toggle_default">Активировать профиль по умолчанию</string>
-    <string name="toggle_profile1">Активировать профиль 1</string>
-    <string name="toggle_profile2">Активировать профиль 2</string>
-    <string name="toggle_profile3">Активировать профиль 3</string>
     <string name="multipleProfiles">Множественные профили</string>
     <string name="defaultProfile">Профиль по умолчанию</string>
     <string name="profile1">Профиль 1</string>
@@ -273,7 +265,6 @@
     <string name="disable">Отключить</string>
     <string name="apply_color">Выберите цвет</string>
     <string name="binaries">Бинарные</string>
-    <string name="widgets">Виджеты</string>
     <string name="exports">Экспорт</string>
     <string name="imports">Импорт</string>
     <!-- Donate -->
@@ -313,13 +304,6 @@
     <string name="manage_profiles">Управление профилями</string>
     <string name="manage_profiles_summary">Добавление или удаление профилей</string>
     <string name="profiles">Профиль </string>
-    <string name="widget_prefs_title">Расположение виджета</string>
-    <string name="xTitle">Расположение виджета по оси X</string>
-    <string name="xTitleSummary">Ручная настройка расположения по оси X</string>
-    <string name="xTitleDialog">Установить положение по оси X (число)</string>
-    <string name="yTitle">Расположение виджета по оси Y</string>
-    <string name="yTitleSummary">Ручная настройка расположения по оси Y</string>
-    <string name="yTitleDialog">Установить положение по оси Y (число)</string>
     <string name="permissiondenied_importexport">Нет разрешения на ЧТЕНИЕ/ЗАПИСЬ в память. Пожалуйста, предоставьте доступ для экспорта/импорта правил.</string>
     <string name="permissiondenied_asset">Нет разрешения на ЧТЕНИЕ/ЗАПИСЬ в память. Пожалуйста, предоставьте доступ для копирования бинарных файлов AFWAll+.</string>
     <string name="log_deletedapp">Удалённые приложения</string>

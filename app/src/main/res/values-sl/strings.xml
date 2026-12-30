@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Ne morem izključiti požarnega zidu. Zaščiteno z geslom!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">Nastavitve AFWall+</string>
-    <string name="widget_label_settings_old">Nastavitve AFWall+ (stare)</string>
     <!-- Color Picker -->
     <string name="color_pick">Za vklop izberite barvo</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profili</string>
     <string name="custom_title1">Ime po meri za Osnovni profil</string>
-    <string name="toggle_enable">Vklopi požarni zid</string>
-    <string name="toggle_disable">Izklopi požarni zid</string>
-    <string name="toggle_default">Aktiviraj osnovni profil</string>
-    <string name="toggle_profile1">Aktiviraj profil 1</string>
-    <string name="toggle_profile2">Aktiviraj profil 2</string>
-    <string name="toggle_profile3">Aktiviraj profil 3</string>
     <string name="multipleProfiles">Več profilov</string>
     <string name="defaultProfile">Osnovni</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Izklopi</string>
     <string name="apply_color">Za vklop izberite barvo</string>
     <string name="binaries">Binarne datoteke</string>
-    <string name="widgets">Gradniki</string>
     <string name="exports">Izvoz</string>
     <string name="imports">Uvoz</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Urejanje profilov</string>
     <string name="manage_profiles_summary">Dodajanje/odstranjevanje profilov</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Položaj gradnikov</string>
-    <string name="xTitle">Položaj X gradnika</string>
-    <string name="xTitleSummary">Ročno spremeni položaj X</string>
-    <string name="xTitleDialog">Določi položaj X (število)</string>
-    <string name="yTitle">Položaj Y gradnika</string>
-    <string name="yTitleSummary">Ročno spremeni položaj Y</string>
-    <string name="yTitleDialog">Določi položaj Y (število)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

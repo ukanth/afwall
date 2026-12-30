@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- only for widgets that are already placed, see ToggleWidgetOld -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:minWidth="40dp"
     android:minHeight="40dp"
     android:updatePeriodMillis="0"
-    android:previewImage="@drawable/preview_old"
-    android:initialLayout="@layout/toggle_widget_old_layout"
-    android:resizeMode="horizontal|vertical">
+    android:previewImage="@drawable/widget_on"
+    android:initialLayout="@layout/panel_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetFeatures="hide_from_picker"
+    tools:targetApi="28">
 </appwidget-provider>

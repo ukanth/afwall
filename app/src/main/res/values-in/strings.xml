@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Tidak dapat menonaktifkan firewall. Dilindungi kata sandi!</string>
     <string name="widget_label_status">Toggle AFWall+</string>
-    <string name="widget_label_settings">Pengaturan AFWall+</string>
-    <string name="widget_label_settings_old">Pengaturan AFWall+ (lama)</string>
     <!-- Color Picker -->
     <string name="color_pick">Pilih warna untuk menerapkan</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profil</string>
     <string name="custom_title1">Atur nama profil default</string>
-    <string name="toggle_enable">Aktifkan firewall</string>
-    <string name="toggle_disable">Nonaktifkan firewall</string>
-    <string name="toggle_default">Aktifkan profil default</string>
-    <string name="toggle_profile1">Hidupkan Profil 1</string>
-    <string name="toggle_profile2">Hidupkan Profil 2</string>
-    <string name="toggle_profile3">Hidupkan Profil 3</string>
     <string name="multipleProfiles">Profil ganda</string>
     <string name="defaultProfile">Default</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Matikan</string>
     <string name="apply_color">Pilih warna untuk menerapkan</string>
     <string name="binaries">Binari</string>
-    <string name="widgets">Widget</string>
     <string name="exports">Ekspor</string>
     <string name="imports">Impor</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Atur profil</string>
     <string name="manage_profiles_summary">Tambah atau hapus profil</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Posisi widget</string>
-    <string name="xTitle">Koordinat X widget</string>
-    <string name="xTitleSummary">Timpa koordinat X widget</string>
-    <string name="xTitleDialog">Atur koordinat X (angka)</string>
-    <string name="yTitle">Koordinat Y widget</string>
-    <string name="yTitleSummary">Timpa koordinat Y widget</string>
-    <string name="yTitleDialog">Atur koordinat Y (angka)</string>
     <string name="permissiondenied_importexport">Perizinan READ/WRITE ke penyimpanan ditolak. Mohon izinkan untuk mengekspor dan mengimpor pengaturan.</string>
     <string name="permissiondenied_asset">Perizinan READ/WRITE ke penyimpanan ditolak. Mohon izinkan untuk menyalin file binari AFWall+.</string>
     <string name="log_deletedapp">Aplikasi yang sudah Dihapus</string>

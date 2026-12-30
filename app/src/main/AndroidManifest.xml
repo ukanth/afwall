@@ -108,6 +108,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
             </intent-filter>
+            <!-- long press on a quick settings tile -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -170,16 +176,6 @@
         <!-- <activity android:name="dev.ukanth.ufirewall.AlertDialogActivity"/> -->
 
         <!-- started only by our widgets' PendingIntents: not exported -->
-        <activity
-            android:name=".widget.ToggleWidgetActivity"
-            android:launchMode="singleInstance"
-            android:exported="false"
-            android:theme="@style/Theme.Transparent" />
-        <activity
-            android:name=".widget.ToggleWidgetOldActivity"
-            android:launchMode="singleInstance"
-            android:exported="false"
-            android:theme="@style/Theme.Transparent" />
         <activity
             android:name=".widget.WidgetActionActivity"
             android:excludeFromRecents="true"
@@ -245,6 +241,18 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".service.ProfileTileService"
+            android:icon="@drawable/ic_menu_profile"
+            android:exported="true"
+            android:label="@string/tile_profile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:targetApi="24">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".widget.StatusWidget"
             android:enabled="true"
@@ -263,8 +271,8 @@
         <receiver
             android:name=".widget.ToggleWidget"
             android:exported="true"
-            android:icon="@drawable/preview_new"
-            android:label="@string/widget_label_settings">
+            android:icon="@drawable/widget_on"
+            android:label="@string/widget_label_panel">
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/toggle_widget" />
@@ -277,10 +285,9 @@
         <receiver
             android:name=".widget.ToggleWidgetOld"
             android:exported="true"
-            android:label="@string/widget_label_settings_old">
+            android:label="@string/widget_label_panel">
             <meta-data
                 android:name="android.appwidget.provider"
-                android:icon="@drawable/preview_old"
                 android:resource="@xml/toggle_widget_old" />
 
             <intent-filter>

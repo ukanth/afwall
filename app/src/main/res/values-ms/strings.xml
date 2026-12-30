@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Tidak dapat nyahaktifkan firewall. Dilindungi oleh kata laluan!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall+ Seting</string>
-    <string name="widget_label_settings_old">AFWall+ Seting (Lama)</string>
     <!-- Color Picker -->
     <string name="color_pick">Pilih warna untuk digunakan</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profil</string>
     <string name="custom_title1">Nama kustom untuk Profil Asal</string>
-    <string name="toggle_enable">Aktif Firewall</string>
-    <string name="toggle_disable">Nyahaktif Firewall</string>
-    <string name="toggle_default">Aktifkan profil asal</string>
-    <string name="toggle_profile1">Aktif Profil 1</string>
-    <string name="toggle_profile2">Aktif Profil 2</string>
-    <string name="toggle_profile3">Aktif Profil 3</string>
     <string name="multipleProfiles">Multi Profil</string>
     <string name="defaultProfile">Asal</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Nyahaktif</string>
     <string name="apply_color">Pilih warna untuk digunakan</string>
     <string name="binaries">Binari</string>
-    <string name="widgets">Wiget</string>
     <string name="exports">Eksport</string>
     <string name="imports">Impot</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Uruskan profil</string>
     <string name="manage_profiles_summary">Menambah atau mengalih keluar profil</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Posisi wiget</string>
-    <string name="xTitle">Posisi wiget X</string>
-    <string name="xTitleSummary">Manual mengatasi posisi X</string>
-    <string name="xTitleDialog">Set Posisi X (nombor)</string>
-    <string name="yTitle">Posisi Wiget Y</string>
-    <string name="yTitleSummary">Manual mengatasi posisi Y</string>
-    <string name="yTitleDialog">Set Posisi Y (nombor)</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

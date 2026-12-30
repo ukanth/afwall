@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Non è possibile disabilitare il firewall: è protetto da password!</string>
     <string name="widget_label_status">AFWall + Toggle</string>
-    <string name="widget_label_settings">Impostazioni AFWall+</string>
-    <string name="widget_label_settings_old">Impostazioni AFWall+ (vecchie)</string>
     <!-- Color Picker -->
     <string name="color_pick">Selezionare il colore da applicare</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profili</string>
     <string name="custom_title1">Nome personalizzato per il Profilo Predefinito</string>
-    <string name="toggle_enable">Abilita firewall</string>
-    <string name="toggle_disable">Disabilita firewall</string>
-    <string name="toggle_default">Attiva profilo predefinito</string>
-    <string name="toggle_profile1">Attiva Profilo 1</string>
-    <string name="toggle_profile2">Attiva Profilo 2</string>
-    <string name="toggle_profile3">Attiva Profilo 3</string>
     <string name="multipleProfiles">Profili multipli</string>
     <string name="defaultProfile">Predefinito</string>
     <string name="profile1">Profilo 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Disabilita</string>
     <string name="apply_color">Selezionare il colore da applicare</string>
     <string name="binaries">Binari</string>
-    <string name="widgets">Widget</string>
     <string name="exports">Esporta</string>
     <string name="imports">Importa</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Gestione profili</string>
     <string name="manage_profiles_summary">Aggiungi o rimuovi profili</string>
     <string name="profiles">Profilo </string>
-    <string name="widget_prefs_title">Posizioni del widget</string>
-    <string name="xTitle">Posizione X del widget</string>
-    <string name="xTitleSummary">Posizione X manuale</string>
-    <string name="xTitleDialog">Imposta posizione X (numero)</string>
-    <string name="yTitle">Posizione Y del widget</string>
-    <string name="yTitleSummary">Posizione Y manuale</string>
-    <string name="yTitleDialog">Imposta posizione Y (numero)</string>
     <string name="permissiondenied_importexport">Autorizzazione di lettura/scrittura dell\'archiviazione negata. Concedi l\'accesso per l\'esportazione/importazione di regole.</string>
     <string name="permissiondenied_asset">Autorizzazione di lettura/scrittura dell\'archiviazione negata. Concedi l\'accesso per la copia dei file binari di AFWall+.</string>
     <string name="log_deletedapp">App eliminata</string>

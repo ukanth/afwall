@@ -100,8 +100,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">ファイアウォールを無効にできません。パスワード保護されています!</string>
     <string name="widget_label_status">AFWall+ 切り替え</string>
-    <string name="widget_label_settings">AFWall+ 設定</string>
-    <string name="widget_label_settings_old">AFWall+ 設定 (旧)</string>
     <!-- Color Picker -->
     <string name="color_pick">適用する色を選択</string>
     <!-- Import/Export -->
@@ -129,12 +127,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">プロファイル</string>
     <string name="custom_title1">デフォルトプロファイルの名前を変更</string>
-    <string name="toggle_enable">Firewall を有効にする</string>
-    <string name="toggle_disable">Firewall を無効にする</string>
-    <string name="toggle_default">デフォルトプロファイルを有効にする</string>
-    <string name="toggle_profile1">プロファイル1 を有効にする</string>
-    <string name="toggle_profile2">プロファイル2 を有効にする</string>
-    <string name="toggle_profile3">プロファイル3 を有効にする</string>
     <string name="multipleProfiles">複数プロファイル</string>
     <string name="defaultProfile">デフォルト</string>
     <string name="profile1">プロファイル 1</string>
@@ -275,7 +267,6 @@
     <string name="disable">無効</string>
     <string name="apply_color">適用する色を選択</string>
     <string name="binaries">バイナリ</string>
-    <string name="widgets">ウィジェット</string>
     <string name="exports">エクスポート</string>
     <string name="imports">インポート</string>
     <!-- Donate -->
@@ -315,13 +306,6 @@
     <string name="manage_profiles">プロファイルの管理</string>
     <string name="manage_profiles_summary">プロファイルを追加または削除します</string>
     <string name="profiles">プロファイル </string>
-    <string name="widget_prefs_title">ウィジェット位置</string>
-    <string name="xTitle">ウィジェット X 位置</string>
-    <string name="xTitleSummary">X 位置を手動で上書きします</string>
-    <string name="xTitleDialog">X 位置の設定 (数値)</string>
-    <string name="yTitle">ウィジェット Y 位置</string>
-    <string name="yTitleSummary">Y 位置を手動で上書きします</string>
-    <string name="yTitleDialog">Y 位置の設定 (数値)</string>
     <string name="permissiondenied_importexport">ストレージの読み取り/書き込みアクセス許可が拒否されました。ルールをエクスポート/インポートするためにアクセスを許可してください。</string>
     <string name="permissiondenied_asset">ストレージの読み取り/書き込みアクセス許可が拒否されました。AFWall+ バイナリーをコピーするためにアクセスを許可してください。</string>
     <string name="log_deletedapp">アプリが削除されました</string>

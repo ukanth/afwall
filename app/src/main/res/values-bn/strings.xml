@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Firewall নিষ্ক্রিয় করা যাবে না।পাসওয়ার্ড সুরক্ষিত!</string>
     <string name="widget_label_status">AFWall+ Toggle</string>
-    <string name="widget_label_settings">AFWall+ সেটিংস</string>
-    <string name="widget_label_settings_old">AFWall + সেটিংস(পুরাতন)</string>
     <!-- Color Picker -->
     <string name="color_pick">প্রয়োগের জন্য রঙ নির্বাচন করুন</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">প্রোফাইল</string>
     <string name="custom_title1">কাস্টম নাম ডিফল্ট প্রোফাইলের জন্য</string>
-    <string name="toggle_enable">Firewall চালু করুন</string>
-    <string name="toggle_disable">Firewall বন্ধ করুন</string>
-    <string name="toggle_default">ডিফল্ট প্রোফাইল সক্রিয় করুন</string>
-    <string name="toggle_profile1">প্রোফাইল ১ সক্রিয় করুন</string>
-    <string name="toggle_profile2">প্রোফাইল ২ সক্রিয় করুন</string>
-    <string name="toggle_profile3">প্রোফাইল ৩ সক্রিয় করুন</string>
     <string name="multipleProfiles">একাধিক প্রোফাইল</string>
     <string name="defaultProfile">ডিফল্ট</string>
     <string name="profile1">প্রোফাইল ১</string>
@@ -272,7 +264,6 @@
     <string name="disable">নিক্রিয় করুন</string>
     <string name="apply_color">প্রয়োগের জন্য রঙ নির্বাচন করুন</string>
     <string name="binaries">বাইনারি</string>
-    <string name="widgets">উইজেট</string>
     <string name="exports">রপ্তানি করুন</string>
     <string name="imports">আমদানি</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">প্রোফাইল ব্যবস্থাপনা</string>
     <string name="manage_profiles_summary">গোষ্ঠীগুলি যোগ অথবা অপসারণ করুন</string>
     <string name="profiles">প্রোফাইল </string>
-    <string name="widget_prefs_title">Widget অবস্থান</string>
-    <string name="xTitle">Widget X অবস্থান</string>
-    <string name="xTitleSummary">ম্যানুয়াল ওভাররাইড এক্স অবস্থান</string>
-    <string name="xTitleDialog">X অবস্থান সেট করুন (সংখ্যা)</string>
-    <string name="yTitle">উইজেট Y অবস্থান</string>
-    <string name="yTitleSummary">ম্যানুয়াল ওভাররাইড Y অবস্থান</string>
-    <string name="yTitleDialog">Y-অবস্থান (নম্বর) নির্ধারণ করুন</string>
     <string name="permissiondenied_importexport">READ/WRITE permission to storage denied. Please grant access for exporting/importing rules.</string>
     <string name="permissiondenied_asset">READ/WRITE permission to storage denied. Please grant access for copying AFWAll+ binaries.</string>
     <string name="log_deletedapp">Deleted App</string>

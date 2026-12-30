@@ -40,8 +40,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
-import android.view.WindowManager;
 
 import com.raizlabs.android.dbflow.config.FlowConfig;
 import com.raizlabs.android.dbflow.config.FlowManager;
@@ -71,6 +69,7 @@ import dev.ukanth.ufirewall.log.LogPreference_Table;
 import dev.ukanth.ufirewall.preferences.DefaultConnectionPref;
 import dev.ukanth.ufirewall.profiles.ProfileHelper;
 import dev.ukanth.ufirewall.preferences.DefaultConnectionPrefDB;
+import dev.ukanth.ufirewall.widget.ToggleWidget;
 
 public class G extends Application implements Application.ActivityLifecycleCallbacks{
 
@@ -191,8 +190,6 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     /* Profiles */
     //private static final String PROFILES = "profiles_json";
     private static final String PROFILES_MIGRATED = "profilesmigrated";
-    private static final String WIDGET_X = "widgetX";
-    private static final String WIDGET_Y = "widgetY";
 
     //ippreference
     private static final String IP4_INPUT = "input_chain";
@@ -1164,19 +1161,6 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     }
 
 
-    public static int getWidgetX(Context ctx) {
-        DisplayMetrics dm = new DisplayMetrics();
-        WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
-        wm.getDefaultDisplay().getMetrics(dm);
-        int defaultX = dm.widthPixels;
-        String x = gPrefs.getString(WIDGET_X, defaultX + "");
-        try {
-            defaultX = Integer.parseInt(x);
-        } catch (Exception exception) {
-        }
-        return defaultX;
-    }
-
     public static int getCustomDelay() {
         return readInt(CUSTOM_DELAY_SECONDS, 5) * 1000;
     }
@@ -1184,20 +1168,6 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     public static int getNetworkDebounceDelay() {
         return gPrefs.getInt("networkDebounceDelay", 2);
     }
-
-    public static int getWidgetY(Context ctx) {
-        DisplayMetrics dm = new DisplayMetrics();
-        WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
-        wm.getDefaultDisplay().getMetrics(dm);
-        int defaultY = dm.heightPixels;
-        String y = gPrefs.getString(WIDGET_Y, defaultY + "");
-        try {
-            defaultY = Integer.parseInt(y);
-        } catch (Exception exception) {
-        }
-        return defaultY;
-    }
-
 
     //new protection list
     public static String protectionLevel() {
@@ -1416,6 +1386,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
         enableMultiProfile(newEnableMultiProfile);
         storedProfile(profileName);
         reloadProfile();
+        ToggleWidget.refresh(ctx);
         return true;
     }
 
@@ -1526,6 +1497,7 @@ public class G extends Application implements Application.ActivityLifecycleCallb
     @Override
     public void onActivityStopped(Activity activity) {
         AppLock.onStopped(activity);
+        ToggleWidget.refresh(this); // profiles may have been renamed or turned on or off
         if (activity instanceof MainActivity) {
             isActivityVisible = false;
         }

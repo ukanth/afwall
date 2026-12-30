@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">방화벽을 중단할 수 없습니다 - 비밀번호로 보호되어 있습니다!</string>
     <string name="widget_label_status">AFWall+ 토글</string>
-    <string name="widget_label_settings">AFWall+ 설정</string>
-    <string name="widget_label_settings_old">AFWall+ (예전) 설정</string>
     <!-- Color Picker -->
     <string name="color_pick">적용 할 색상을 선택</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">프로필</string>
     <string name="custom_title1">기본프로필 이름 바꾸기</string>
-    <string name="toggle_enable">방화벽 시작</string>
-    <string name="toggle_disable">방화벽 중단</string>
-    <string name="toggle_default">기본프로필 적용</string>
-    <string name="toggle_profile1">Profile1 적용</string>
-    <string name="toggle_profile2">Profile2 의 적용</string>
-    <string name="toggle_profile3">Profile3 의 적용</string>
     <string name="multipleProfiles">다중 프로필</string>
     <string name="defaultProfile">기본프로필</string>
     <string name="profile1">프로필 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">비사용</string>
     <string name="apply_color">적용 할 색상을 선택</string>
     <string name="binaries">바이너리</string>
-    <string name="widgets">위젯</string>
     <string name="exports">내보내기</string>
     <string name="imports">가져오기</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">프로필 관리</string>
     <string name="manage_profiles_summary">프로필을 추가/제거</string>
     <string name="profiles">프로필 </string>
-    <string name="widget_prefs_title">위젯 위치</string>
-    <string name="xTitle">위젯 가로 위치</string>
-    <string name="xTitleSummary">수동으로 가로위치 조정</string>
-    <string name="xTitleDialog">가로 위치 조정 (숫자 입력)</string>
-    <string name="yTitle">위젯 세로 위치</string>
-    <string name="yTitleSummary">수동으로 세로위치 조정</string>
-    <string name="yTitleDialog">세로 위치 조정 (숫자입력)</string>
     <string name="permissiondenied_importexport">저장소 읽기/쓰기 권한이 거부되었습니다. 조건을 내보내거나 가져오기 위해서는 권한이 필요합니다.</string>
     <string name="permissiondenied_asset">저장소 읽기/쓰기 권한이 거부되었습니다. AFWall+ 바이너리들을 복사하기 위해서는 권한이 필요합니다.</string>
     <string name="log_deletedapp">삭제된 앱</string>

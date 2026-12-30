@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Nije moguće onemogućiti vatrozid. Zaštićeno lozinkom!</string>
     <string name="widget_label_status">Uključi/Isključi AFWall+</string>
-    <string name="widget_label_settings">AFWall+ Postavke</string>
-    <string name="widget_label_settings_old">AFWall+ Postavke (Stare)</string>
     <!-- Color Picker -->
     <string name="color_pick">Odaberite boju za upotrebu</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profili</string>
     <string name="custom_title1">Prilagođeno ime za zadani profil</string>
-    <string name="toggle_enable">Omogući vatrozid</string>
-    <string name="toggle_disable">Onemogući vatrozid</string>
-    <string name="toggle_default">Aktiviraj zadani profil</string>
-    <string name="toggle_profile1">Aktiviraj Profil 1</string>
-    <string name="toggle_profile2">Aktiviraj Profil 2</string>
-    <string name="toggle_profile3">Aktiviraj Profil 3</string>
     <string name="multipleProfiles">Više profila</string>
     <string name="defaultProfile">Zadano</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Onemogući</string>
     <string name="apply_color">Odaberite boju za primjenu</string>
     <string name="binaries">Binarne datoteke</string>
-    <string name="widgets">Widgeti</string>
     <string name="exports">Izvoz</string>
     <string name="imports">Uvoz</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Upravljanje profilima</string>
     <string name="manage_profiles_summary">Dodaj ili ukloni profile</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Pozicija Widgeta</string>
-    <string name="xTitle">X pozicija Widgeta</string>
-    <string name="xTitleSummary">Ručno postavite X poziciju Widgeta</string>
-    <string name="xTitleDialog">Odredite X poziciju (broj)</string>
-    <string name="yTitle">Y pozicija Widgeta</string>
-    <string name="yTitleSummary">Ručno postavite Y poziciju Widgeta</string>
-    <string name="yTitleDialog">Odredite Y poziciju (broj)</string>
     <string name="permissiondenied_importexport">Dopuštenja za ČITANJE/PISANJE u internu memoriju su odbijena. Dopustite pristup za izvoz/uvoz pravila.</string>
     <string name="permissiondenied_asset">Dopuštenja za ČITANJE/PISANJE u internu memoriju su odbijena. Dopustite pristup za kopiranje binarnih datoteka.</string>
     <string name="log_deletedapp">Izbrisana aplikacija</string>

@@ -33,11 +33,6 @@
         android:icon="@drawable/ic_menu_binary"
         android:title="@string/binaries" />
     <header
-        android:fragment="dev.ukanth.ufirewall.preferences.WidgetPreferenceFragment"
-        android:icon="@drawable/ic_menu_widget"
-        android:title="@string/widgets" />
-
-    <header
         android:fragment="dev.ukanth.ufirewall.preferences.LanguagePreferenceFragment"
         android:icon="@drawable/ic_menu_translate"
         android:title="@string/misc_header" />

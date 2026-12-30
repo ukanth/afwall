@@ -16,8 +16,6 @@ import java.lang.ref.WeakReference;
 
 import dev.ukanth.ufirewall.activity.LockActivity;
 import dev.ukanth.ufirewall.plugin.LocaleEdit;
-import dev.ukanth.ufirewall.widget.ToggleWidgetActivity;
-import dev.ukanth.ufirewall.widget.ToggleWidgetOldActivity;
 import dev.ukanth.ufirewall.widget.WidgetActionActivity;
 import haibison.android.lockpattern.LockPatternActivity;
 
@@ -68,8 +66,7 @@ public final class AppLock {
 
     /** Screens that ask for the lock themselves, for each action (widgets, tile, Tasker). */
     private static boolean asksItself(Activity a) {
-        return a instanceof WidgetActionActivity || a instanceof ToggleWidgetActivity
-                || a instanceof ToggleWidgetOldActivity || a instanceof LocaleEdit;
+        return a instanceof WidgetActionActivity || a instanceof LocaleEdit;
     }
 
     static void onStarted(Activity a) {

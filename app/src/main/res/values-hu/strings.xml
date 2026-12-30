@@ -97,8 +97,6 @@
     <!-- Widget -->
     <string name="widget_disable_fail">Nem tudja letiltani tűzfalat. Jelszóval védett!</string>
     <string name="widget_label_status">AFWall+ Váltás</string>
-    <string name="widget_label_settings">AFWall+ beállítások</string>
-    <string name="widget_label_settings_old">AFWall+ Beállítások (régi)</string>
     <!-- Color Picker -->
     <string name="color_pick">Válassza ki a színt</string>
     <!-- Import/Export -->
@@ -126,12 +124,6 @@
     <!-- Multi-User-Interface (MUI) -->
     <string name="mp_prefs_title">Profilok</string>
     <string name="custom_title1">Egyéni név az alapértelmezett profilhoz</string>
-    <string name="toggle_enable">A tűzfal engedélyezése</string>
-    <string name="toggle_disable">A tűzfal letiltása</string>
-    <string name="toggle_default">Alapértelmezett profil bekapcsolása</string>
-    <string name="toggle_profile1">Profil 1 bekapcsolása</string>
-    <string name="toggle_profile2">Profil 2 bekapcsolása</string>
-    <string name="toggle_profile3">Profil 3 bekapcsolása</string>
     <string name="multipleProfiles">Több profil</string>
     <string name="defaultProfile">Alapértelmezett</string>
     <string name="profile1">Profil 1</string>
@@ -272,7 +264,6 @@
     <string name="disable">Letilt</string>
     <string name="apply_color">Válassza ki a színt</string>
     <string name="binaries">Binárisok</string>
-    <string name="widgets">Widgetek</string>
     <string name="exports">Exportálás</string>
     <string name="imports">Importálás</string>
     <!-- Donate -->
@@ -312,13 +303,6 @@
     <string name="manage_profiles">Profilok kezelése</string>
     <string name="manage_profiles_summary">Profilok hozzáadása vagy eltávolítása</string>
     <string name="profiles">Profil </string>
-    <string name="widget_prefs_title">Widget pozíciók</string>
-    <string name="xTitle">Widget X pozíció</string>
-    <string name="xTitleSummary">X pozíció kézi kezelés</string>
-    <string name="xTitleDialog">X pozíció beállítása (szám)</string>
-    <string name="yTitle">Widget Y pozíció</string>
-    <string name="yTitleSummary">Y pozíció kézi kezelés</string>
-    <string name="yTitleDialog">Y pozíció beállítása (szám)</string>
     <string name="permissiondenied_importexport">Az OLVASÁS/ÍRÁS engedély a tárhelyhez megtagadva. Kérjük adjon hozzáférést az exportálási/importálási szabályokhoz.</string>
     <string name="permissiondenied_asset">Az OLVASÁS/ÍRÁS engedély a tárhelyhez megtagadva. Kérjük biztosítson hozzáférést az AFWAll+ bináris fájlok másolásához.</string>
     <string name="log_deletedapp">Törölt app</string>
