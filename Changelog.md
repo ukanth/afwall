@@ -28,6 +28,7 @@ AFWall+ v5.2.0
     Fixed: Profiles - switching on the main screen dropped unsaved changes without asking
     Fixed: Quick settings tile - tapped on the lock screen, the confirmation or app lock could fail to appear after unlocking (Android 16)
     Fixed: Blocked apps could use mobile data during USB tethering with Tether control on
+    Fixed: The built-in busybox and iptables crashed on devices with 16 KB memory pages (Android 15+)
 
 AFWall+ v5.1.0
 

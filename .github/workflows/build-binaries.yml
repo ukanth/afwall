@@ -17,6 +17,13 @@ on:
     paths:
       - 'external/**'
 
+env:
+  # Android devices with 16 KB memory pages can only load arm64 binaries whose LOAD segments are
+  # aligned to 16 KB, and Google Play rejects others. NDK r28+ links that way by default; the flag
+  # keeps it true for older NDKs. busybox is static, so it also needs the page-size-agnostic
+  # libc.a of r28+.
+  ARM64_PAGE_LDFLAGS: "-Wl,-z,max-page-size=16384"
+
 permissions:
   contents: write    # Required to git push compiled binaries and create GitHub Releases
   actions: read
@@ -57,7 +64,7 @@ jobs:
 
     - name: Set up Android NDK
       run: |
-        NDK_VERSION="r26d"
+        NDK_VERSION="r28c"
         echo "Downloading Android NDK ${NDK_VERSION}..."
         
         # Download with retries and better error handling
@@ -311,6 +318,10 @@ jobs:
       run: |
         cd "$BUSYBOX_DIR"
         
+        # Kernel headers of NDK r28 no longer have the CBQ traffic class: drop its details from "tc"
+        sed -i '/^static int cbq_print_opt/,/^}/d' networking/tc.c
+        sed -i 's/cbq_print_opt(tb\[TCA_OPTIONS\]);/(void)0;/' networking/tc.c
+        
         # Build with Android NDK
         make ARCH=${{ matrix.arch }} \
              CC="${NDK_CC}" \
@@ -320,7 +331,7 @@ jobs:
              STRIP="${NDK_STRIP}" \
              CFLAGS="-static -DHAVE_STRCHRNUL" \
              EXTRA_CFLAGS="-DHAVE_STRCHRNUL" \
-             LDFLAGS="-static" \
+             LDFLAGS="-static ${{ matrix.arch == 'arm64' && env.ARM64_PAGE_LDFLAGS || '' }}" \
              -j$(nproc)
         
         # Verify binary
@@ -329,6 +340,25 @@ jobs:
         # Strip and copy
         ${NDK_STRIP} busybox
         cp busybox ../busybox_${{ matrix.arch }}
+
+    - name: Check 16 KB page alignment
+      if: matrix.arch == 'arm64'
+      run: |
+        readelf="${ANDROID_NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+        for binary in busybox_arm64; do
+          aligns=$("$readelf" -lW "$binary" | awk '$1 == "LOAD" {print $NF}')
+          if [ -z "$aligns" ]; then
+            echo "❌ $binary: no LOAD segments found"
+            exit 1
+          fi
+          for align in $aligns; do
+            if [ $((align)) -lt 16384 ]; then
+              echo "❌ $binary: LOAD segment alignment is $align, needs at least 0x4000 (16 KB)"
+              exit 1
+            fi
+          done
+          echo "✓ $binary is 16 KB aligned"
+        done
 
     - name: Upload Busybox artifact
       uses: actions/upload-artifact@v4
@@ -378,7 +408,7 @@ jobs:
 
     - name: Set up Android NDK
       run: |
-        NDK_VERSION="r26d"
+        NDK_VERSION="r28c"
         echo "Downloading Android NDK ${NDK_VERSION}..."
         
         # Download with retries and better error handling
@@ -466,7 +496,7 @@ jobs:
             ;;
         esac
         
-        export LDFLAGS="-static"
+        export LDFLAGS="-static ${{ matrix.arch == 'arm64' && env.ARM64_PAGE_LDFLAGS || '' }}"
         export PKG_CONFIG_PATH=""
         
         # Configure for Android cross-compilation
@@ -499,7 +529,7 @@ jobs:
             ;;
         esac
         
-        export LDFLAGS="-static"
+        export LDFLAGS="-static ${{ matrix.arch == 'arm64' && env.ARM64_PAGE_LDFLAGS || '' }}"
         
         # Remove only the cgroup extension (has O_PATH macro conflict)
         rm -f extensions/libxt_cgroup.c
@@ -533,6 +563,25 @@ jobs:
         
         ${NDK_STRIP} "../iptables_${{ matrix.arch }}"
         ${NDK_STRIP} "../ip6tables_${{ matrix.arch }}"
+
+    - name: Check 16 KB page alignment
+      if: matrix.arch == 'arm64'
+      run: |
+        readelf="${ANDROID_NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+        for binary in iptables_arm64 ip6tables_arm64; do
+          aligns=$("$readelf" -lW "$binary" | awk '$1 == "LOAD" {print $NF}')
+          if [ -z "$aligns" ]; then
+            echo "❌ $binary: no LOAD segments found"
+            exit 1
+          fi
+          for align in $aligns; do
+            if [ $((align)) -lt 16384 ]; then
+              echo "❌ $binary: LOAD segment alignment is $align, needs at least 0x4000 (16 KB)"
+              exit 1
+            fi
+          done
+          echo "✓ $binary is 16 KB aligned"
+        done
 
     - name: Upload iptables artifacts
       uses: actions/upload-artifact@v4
@@ -578,7 +627,7 @@ jobs:
 
     - name: Set up Android NDK
       run: |
-        NDK_VERSION="r26d"
+        NDK_VERSION="r28c"
         echo "Downloading Android NDK ${NDK_VERSION}..."
         
         for i in {1..3}; do
@@ -610,7 +659,7 @@ jobs:
         
         # Use Android NDK clang — produces Android-native binaries that avoid
         # AV false-positive heuristics triggered by GNU cross-compiled ELFs
-        ${NDK_CC} -static \
+        ${NDK_CC} -static ${{ matrix.arch == 'arm64' && env.ARM64_PAGE_LDFLAGS || '' }} \
           -I. -Ilibmnl \
           -D_GNU_SOURCE -DANDROID \
           -Os \
@@ -637,6 +686,25 @@ jobs:
         else
           echo "✓ TLS segment alignment $align (minimum $min)"
         fi
+
+    - name: Check 16 KB page alignment
+      if: matrix.arch == 'arm64'
+      run: |
+        readelf="${ANDROID_NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+        for binary in external/nflog/nflog_arm64; do
+          aligns=$("$readelf" -lW "$binary" | awk '$1 == "LOAD" {print $NF}')
+          if [ -z "$aligns" ]; then
+            echo "❌ $binary: no LOAD segments found"
+            exit 1
+          fi
+          for align in $aligns; do
+            if [ $((align)) -lt 16384 ]; then
+              echo "❌ $binary: LOAD segment alignment is $align, needs at least 0x4000 (16 KB)"
+              exit 1
+            fi
+          done
+          echo "✓ $binary is 16 KB aligned"
+        done
 
     - name: Upload nflog artifact
       uses: actions/upload-artifact@v4

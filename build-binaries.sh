@@ -22,7 +22,7 @@
 # Environment variables:
 #   BUSYBOX_VERSION  - Busybox version to build (default: 1.36.1)
 #   IPTABLES_VERSION - iptables version to build (default: 1.8.10)
-#   NDK_VERSION      - Android NDK version (default: r26d)
+#   NDK_VERSION      - Android NDK version (default: r28c)
 #   OUTPUT_DIR       - Output directory for binaries (default: binaries/)
 #   SKIP_NDK_DOWNLOAD - Set to '1' to skip NDK download if already present
 #
@@ -36,7 +36,7 @@ set -u  # Exit on undefined variable
 
 BUSYBOX_VERSION="${BUSYBOX_VERSION:-1.36.1}"
 IPTABLES_VERSION="${IPTABLES_VERSION:-1.8.10}"
-NDK_VERSION="${NDK_VERSION:-r26d}"
+NDK_VERSION="${NDK_VERSION:-r28c}"
 OUTPUT_DIR="${OUTPUT_DIR:-binaries}"
 SKIP_NDK_DOWNLOAD="${SKIP_NDK_DOWNLOAD:-0}"
 
@@ -191,6 +191,35 @@ get_ndk_toolchain() {
             exit 1
             ;;
     esac
+}
+
+# Android devices with 16 KB memory pages can only load arm64 binaries whose LOAD segments are
+# aligned to 16 KB, and Google Play rejects others. NDK r28+ links that way by default; the flag
+# keeps it true for older NDKs. busybox is static, so it also needs the page-size-agnostic libc.a
+# of r28+.
+page_size_ldflags() {
+    if [ "$1" = "arm64" ]; then
+        echo "-Wl,-z,max-page-size=16384"
+    fi
+}
+
+# Same check as the CI jobs
+check_page_alignment() {
+    local arch="$1" binary="$2"
+    [ "$arch" = "arm64" ] || return 0
+
+    local aligns align
+    aligns=$("$(dirname "$NDK_CC")/llvm-readelf" -lW "$binary" | awk '$1 == "LOAD" {print $NF}')
+    if [ -z "$aligns" ]; then
+        log_error "${binary}: no LOAD segments found"
+        exit 1
+    fi
+    for align in $aligns; do
+        if [ $((align)) -lt 16384 ]; then
+            log_error "${binary}: LOAD segment alignment is $align, needs at least 0x4000 (16 KB)"
+            exit 1
+        fi
+    done
 }
 
 #####################################################################
@@ -387,6 +416,10 @@ EOF
         sed -i '/extern.*sethostname.*(/d' include/libbb.h 2>/dev/null || true
     fi
 
+    # Kernel headers of NDK r28 no longer have the CBQ traffic class: drop its details from "tc"
+    sed -i '/^static int cbq_print_opt/,/^}/d' networking/tc.c
+    sed -i 's/cbq_print_opt(tb\[TCA_OPTIONS\]);/(void)0;/' networking/tc.c
+
     log_info "Building busybox binary..."
 
     # Build
@@ -398,7 +431,7 @@ EOF
          STRIP="${NDK_STRIP}" \
          CFLAGS="-static -DHAVE_STRCHRNUL" \
          EXTRA_CFLAGS="-DHAVE_STRCHRNUL" \
-         LDFLAGS="-static" \
+         LDFLAGS="-static $(page_size_ldflags "$arch")" \
          -j"$(nproc)" > /dev/null 2>&1
 
     # Verify binary
@@ -406,6 +439,7 @@ EOF
 
     # Strip
     ${NDK_STRIP} busybox
+    check_page_alignment "$arch" busybox
 
     # Copy to output
     mkdir -p "${SCRIPT_DIR}/${OUTPUT_DIR}"
@@ -467,7 +501,7 @@ build_iptables() {
         export CFLAGS="-static -Os -DANDROID -D_GNU_SOURCE -Wno-logical-op -Wno-unknown-warning-option -DXTABLES_LOCK_DIR='\"/data/local/tmp\"'"
     fi
 
-    export LDFLAGS="-static"
+    export LDFLAGS="-static $(page_size_ldflags "$arch")"
     export PKG_CONFIG_PATH=""
 
     # Configure
@@ -517,6 +551,7 @@ build_iptables() {
 
     ${NDK_STRIP} "${SCRIPT_DIR}/${OUTPUT_DIR}/iptables_${arch}"
     ${NDK_STRIP} "${SCRIPT_DIR}/${OUTPUT_DIR}/ip6tables_${arch}"
+    check_page_alignment "$arch" "${SCRIPT_DIR}/${OUTPUT_DIR}/iptables_${arch}"
 
     log_success "Built iptables_${arch} and ip6tables_${arch}"
 }
@@ -550,7 +585,7 @@ build_nflog() {
     local strip_tool="${NDK_STRIP}"
 
     # Build with NDK clang — static link for self-contained binary
-    $cc -static \
+    $cc -static $(page_size_ldflags "$arch") \
         -I. -Ilibmnl \
         -D_GNU_SOURCE -DANDROID \
         -Os \
@@ -560,6 +595,7 @@ build_nflog() {
     # Verify and strip
     file "nflog_${arch}"
     $strip_tool "nflog_${arch}"
+    check_page_alignment "$arch" "nflog_${arch}"
 
     # Same check as the CI job: Bionic refuses underaligned TLS segments
     local min_align=0
