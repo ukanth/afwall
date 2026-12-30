@@ -4720,6 +4720,7 @@ public final class Api {
     public static void sendToastBroadcast(Context ctx, String message) {
         Intent broadcastIntent = new Intent();
         broadcastIntent.setAction("TOAST");
+        broadcastIntent.setPackage(ctx.getPackageName());
         broadcastIntent.putExtra("MSG", message);
         ctx.sendBroadcast(broadcastIntent);
     }

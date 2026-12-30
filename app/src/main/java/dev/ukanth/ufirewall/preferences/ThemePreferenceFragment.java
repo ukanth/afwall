@@ -127,6 +127,7 @@ public class ThemePreferenceFragment extends PreferenceFragment implements
         Context context = resolveContext();
         if (context != null) {
             Intent broadcastIntent = new Intent("dev.ukanth.ufirewall.theme.REFRESH");
+            broadcastIntent.setPackage(context.getPackageName());
             context.sendBroadcast(broadcastIntent);
         }
     }

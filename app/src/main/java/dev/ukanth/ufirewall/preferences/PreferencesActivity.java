@@ -412,12 +412,14 @@ public class PreferencesActivity extends PreferenceActivity implements SharedPre
             recreate();
             Intent broadcastIntent = new Intent();
             broadcastIntent.setAction("dev.ukanth.ufirewall.theme.REFRESH");
+            broadcastIntent.setPackage(ctx.getPackageName());
             ctx.sendBroadcast(broadcastIntent);
         }
 
         if (isRefreshRequired) {
             Intent broadcastIntent = new Intent();
             broadcastIntent.setAction("dev.ukanth.ufirewall.ui.CHECKREFRESH");
+            broadcastIntent.setPackage(ctx.getPackageName());
             ctx.sendBroadcast(broadcastIntent);
         }
     }
