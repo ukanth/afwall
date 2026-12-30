@@ -29,6 +29,8 @@ AFWall+ v5.2.0
     Fixed: Quick settings tile - tapped on the lock screen, the confirmation or app lock could fail to appear after unlocking (Android 16)
     Fixed: Blocked apps could use mobile data during USB tethering with Tether control on
     Fixed: The built-in busybox and iptables crashed on devices with 16 KB memory pages (Android 15+)
+    Fixed: App list - slow to load with Dual Apps support and a work profile, and its progress bar reached 100% too early (#1513)
+    Fixed: Security - other apps could crash AFWall+ with an empty broadcast
 
 AFWall+ v5.1.0
 
