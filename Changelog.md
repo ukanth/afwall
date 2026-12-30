@@ -16,6 +16,13 @@ AFWall+ v5.2.0
     Fixed: Security - an empty password was accepted; changing or cancelling the lock type could leave AFWall+ without a lock
     Changed: Widgets - the two "AFWall+ Settings" widgets are now "AFWall+ Panel": they show if the firewall is on and the active profile; a tap opens a panel with the firewall switch and all profiles (replaces the round menu and the button list; placed widgets keep working)
     Changed: Widgets - removed the widget position settings, no longer needed; the widgets scale when resized
+    Changed: Profiles - a profile icon in the toolbar of the main screen to switch, add or manage profiles (replaces the dropdown)
+    Improved: Profiles - a dot on the icon and "not applied" show when the selected profile's rules aren't in force; such a profile can be edited and saved without applying it, and a network change no longer mixes its rules with the active ones
+    Improved: Profiles - Manage profiles shows the active profile and a menu for each one; the default profile can be renamed and cloned there; deleting asks first
+    Fixed: Profiles - two profiles could share the same rules (e.g. "My Work" and "MyWork", or after renaming one); names with a / crashed AFWall+
+    Fixed: Profiles - after deleting the profile in use, AFWall+ kept using it without rules (#1060)
+    Fixed: Going back with unsaved changes left AFWall+ without a warning (Android 16)
+    Fixed: Profiles - switching on the main screen dropped unsaved changes without asking
     Fixed: Quick settings tile - tapped on the lock screen, the confirmation or app lock could fail to appear after unlocking (Android 16)
     Fixed: Blocked apps could use mobile data during USB tethering with Tether control on
 
